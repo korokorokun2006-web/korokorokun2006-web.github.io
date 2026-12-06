@@ -559,13 +559,13 @@
     .mini-canvas-box {
       position: relative;
       width: 100%;
-      height: 164px;
+      height: 204px;
       margin-bottom: 18px;
       border-radius: 6px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       background: #02040a;
-      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.9);
     }
 
     .mini-canvas {
@@ -586,8 +586,8 @@
       font-family: var(--font-code);
       font-size: 0.7rem;
       letter-spacing: 0.08em;
-      color: rgba(248, 250, 252, 0.88);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      color: rgba(248, 250, 252, 0.92);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.98);
     }
 
     .card-badge-row {
@@ -1161,7 +1161,7 @@
             <div class="mini-canvas-box">
               <canvas class="mini-canvas" id="canvas2D" aria-hidden="true"></canvas>
               <div class="mini-hud">
-                <span>2D // EM RADAR</span>
+                <span>2D // STORM VORTEX &amp; DIGGER</span>
                 <span>#00FFCC</span>
               </div>
             </div>
@@ -1207,7 +1207,7 @@
             <div class="mini-canvas-box">
               <canvas class="mini-canvas" id="canvas3D" aria-hidden="true"></canvas>
               <div class="mini-hud">
-                <span>3D // VORONOI TUNNEL</span>
+                <span>3D // VORONOI SHATTER &amp; GRID</span>
                 <span>#FF0055 / #FF9900</span>
               </div>
             </div>
@@ -1253,7 +1253,7 @@
             <div class="mini-canvas-box">
               <canvas class="mini-canvas" id="canvas4D" aria-hidden="true"></canvas>
               <div class="mini-hud">
-                <span>4D // 6-FACE TESSERACT</span>
+                <span>4D // HYPER-TESSERACT &amp; W-PHASE</span>
                 <span>#B829FF / #00D4FF</span>
               </div>
             </div>
@@ -1503,7 +1503,7 @@
           heroLead: "ボタンを押すだけで次元ごとのシェーダー色調・カード発光・自動生成BGMが変化します。ブラウザで即座に遊べる3作品と、各エンジンのGitHubリポジトリをご覧ください。",
           envNote: "推奨環境：PC・タブレット・スマホの最新ブラウザ（Chrome / Edge / Firefox / Safari）・WebGL/Web Audio対応推奨",
           gamesSectionLabel: "次元拡張ブラウザゲーム",
-          gamesSectionSub: "2D → 3D → 4D の順に展開する全3タイトル",
+          gamesSectionSub: "2D → 3D → 4D の順に展開する全3作品",
           dimPill2D: "2D 次元",
           focusBtn2D: "2Dフォーカス",
           genre2D: "2D環境変化・地形掘削サンドボックスアクション",
@@ -1971,7 +1971,6 @@
         const notes = preset.notes;
         const noteFreq = notes[stepIndex % notes.length] * (stepIndex % 8 === 0 ? 0.5 : 1.0);
 
-        // 4Dは [5/4] 変拍子アクセント、3Dは140BPMパルス、2Dは浮遊アルペジオ
         const isAccent = currentDim === "4d" ? (stepIndex % 5 === 0) : (stepIndex % 4 === 0);
         const dur = isAccent ? 0.26 : 0.15;
 
@@ -2009,7 +2008,6 @@
         }
         if (!bgmEnabled) return;
         const preset = DIM_PRESETS[currentDim];
-        // 8分音符間隔
         const stepMs = Math.max(95, Math.round((60 / preset.bpm) * 500));
         triggerSynthNote();
         bgmTimerId = setInterval(triggerSynthNote, stepMs);
@@ -2151,6 +2149,29 @@
           return fract(p.x * p.y);
         }
 
+        float noise2(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash21(i);
+          float b = hash21(i + vec2(1.0, 0.0));
+          float c = hash21(i + vec2(0.0, 1.0));
+          float d = hash21(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+          for (int i = 0; i < 4; i++) {
+            v += a * noise2(p);
+            p = rot * p * 2.05;
+            a *= 0.5;
+          }
+          return v;
+        }
+
         vec3 dimPrimary(float m) {
           vec3 c2d = vec3(0.0, 1.0, 0.8);
           vec3 c3d = vec3(1.0, 0.0, 0.33);
@@ -2169,28 +2190,44 @@
 
         void main() {
           vec2 uv = (gl_FragCoord.xy - 0.5 * uRes.xy) / min(uRes.x, uRes.y);
-          vec2 p = uv + uPointer * 0.15;
+          vec2 p = uv + uPointer * 0.16;
           p.y += uScroll * 0.0005;
 
-          float t = uTime * (0.35 + uDimMix * 0.12);
+          float t = uTime * (0.36 + uDimMix * 0.13);
           float r = length(p);
-          float waveFreq = 7.0 + uDimMix * 3.5;
-          float ring = 0.042 / (abs(sin(r * waveFreq - t * 2.4)) + 0.11) * exp(-r * 1.25);
+          float angle = atan(p.y, p.x);
 
-          vec2 gUv = fract(p * (4.0 + uDimMix * 1.5)) - 0.5;
-          float grid = max(smoothstep(0.486, 0.5, abs(gUv.x)), smoothstep(0.486, 0.5, abs(gUv.y))) * 0.14 * exp(-r * 0.7);
+          // ドメインワープ＋FBM星雲フィラメント
+          vec2 warp = vec2(
+            fbm(p * 2.2 + vec2(t * 0.25, -t * 0.18)),
+            fbm(p * 2.2 + vec2(-t * 0.2, t * 0.22) + 5.2)
+          );
+          float nebula = fbm(p * 2.6 + warp * 1.45 - t * 0.12);
+          float filament = smoothstep(0.42, 0.82, nebula) * exp(-r * 0.75);
 
-          vec2 starGrid = floor(p * 36.0);
+          // 次元波紋・渦巻きスパイラル干渉
+          float waveFreq = 7.5 + uDimMix * 3.8;
+          float spiral = sin(r * waveFreq - t * 2.5 + angle * (2.0 + floor(uDimMix + 0.5)));
+          float ring = 0.046 / (abs(spiral) + 0.105) * exp(-r * 1.18);
+
+          // 量子グリッド（パースペクティブ歪み付）
+          vec2 gUv = fract((p + warp * 0.06) * (4.2 + uDimMix * 1.4)) - 0.5;
+          float grid = max(smoothstep(0.487, 0.5, abs(gUv.x)), smoothstep(0.487, 0.5, abs(gUv.y))) * 0.15 * exp(-r * 0.68);
+
+          // 宇宙の星屑＆量子スパーク
+          vec2 starGrid = floor(p * 42.0);
           float rnd = hash21(starGrid);
-          float star = step(0.986, rnd) * smoothstep(0.14, 0.0, length(fract(p * 36.0) - 0.5)) * (0.65 + 0.35 * sin(t * 4.2 + rnd * 60.0));
+          float star = step(0.985, rnd) * smoothstep(0.15, 0.0, length(fract(p * 42.0) - 0.5)) * (0.65 + 0.35 * sin(t * 4.5 + rnd * 70.0));
 
           vec3 colA = dimPrimary(uDimMix);
           vec3 colB = dimSecondary(uDimMix);
+          vec3 mixTone = mix(colA, colB, 0.5 + 0.5 * sin(t + p.x * 2.4 + nebula * 3.0));
 
           vec3 col = vec3(0.006, 0.012, 0.032);
-          col += mix(colA, colB, 0.5 + 0.5 * sin(t + p.x * 2.5)) * ring * 0.65;
+          col += mixTone * ring * 0.68;
+          col += mix(colB, colA, nebula) * filament * 0.42;
           col += colB * grid;
-          col += vec3(0.88, 0.96, 1.0) * star;
+          col += vec3(0.9, 0.97, 1.0) * star;
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -2307,29 +2344,46 @@
         ctx.clearRect(0, 0, w, h);
 
         const preset = DIM_PRESETS[currentDim];
-        let energy = 0.25;
+        let energy = 0.28;
         if (analyserNode && freqData && bgmEnabled && audioCtx && audioCtx.state === "running") {
           analyserNode.getByteFrequencyData(freqData);
           let sum = 0;
           const len = Math.min(24, freqData.length);
           for (let i = 0; i < len; i++) sum += freqData[i];
-          energy = Math.min(1.0, Math.max(0.18, sum / (len * 180)));
+          energy = Math.min(1.0, Math.max(0.2, sum / (len * 175)));
         }
 
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         const midY = h * 0.5;
-        const amp = (h * 0.34) * energy;
+        const amp = (h * 0.36) * energy;
 
-        ctx.strokeStyle = preset.accent;
-        ctx.lineWidth = 2;
+        // サブハーモニック波
+        ctx.strokeStyle = preset.accentB;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        for (let x = 0; x <= w; x += 5) {
+        for (let x = 0; x <= w; x += 6) {
           const nx = x / Math.max(1, w);
+          const y = midY + Math.cos(nx * (preset.waveSpeed * 2.2) * Math.PI - nowMs * 0.008) * amp * 0.65;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // メイン波形
+        ctx.globalAlpha = 0.92;
+        ctx.strokeStyle = preset.accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const nx = x / Math.max(1, w);
+          const env = Math.sin(nx * Math.PI);
           const y =
             midY +
-            Math.sin(nx * preset.waveSpeed * Math.PI + nowMs * 0.006) * amp +
-            Math.cos(nx * (preset.waveSpeed * 1.7) * Math.PI - nowMs * 0.004) * amp * 0.45;
+            (Math.sin(nx * preset.waveSpeed * Math.PI + nowMs * 0.0065) * amp +
+              Math.cos(nx * (preset.waveSpeed * 1.75) * Math.PI - nowMs * 0.0045) * amp * 0.45) *
+              (0.45 + 0.55 * env);
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -2338,7 +2392,7 @@
       }
 
       /* =====================================================================
-         各次元カード専用ミニCanvas（加算合成 lighter）
+         各次元カード専用超高精細ミニCanvas（加算合成 lighter）
       ===================================================================== */
       const miniCanvases = Array.from(document.querySelectorAll(".mini-canvas"));
       const miniObserver = new IntersectionObserver((entries) => {
@@ -2352,13 +2406,26 @@
         miniObserver.observe(cv);
       });
 
-      // --- 2Dカード：電磁レーダー・パルス ---
+      // --- 2Dカード：電磁嵐ボルテックス・多層プラズマ雷撃・掘削スパーク＆コア ---
       const c2d = document.getElementById("canvas2D");
-      const radarBlips = [
-        { angle: 0.6, dist: 0.45 },
-        { angle: 2.3, dist: 0.68 },
-        { angle: 4.2, dist: 0.35 }
-      ];
+      const particles2D = Array.from({ length: 48 }, (_, i) => ({
+        angle: (i / 48) * Math.PI * 2,
+        rad: 10 + Math.random() * 68,
+        speed: (0.008 + Math.random() * 0.022) * (i % 2 === 0 ? 1 : -1),
+        size: 1.4 + Math.random() * 2.6,
+        hueShift: i % 3
+      }));
+
+      function drawLightningBolt(ctx, x0, y0, x1, y1, seed, displace, depth) {
+        if (depth <= 0) {
+          ctx.lineTo(x1, y1);
+          return;
+        }
+        const mx = (x0 + x1) * 0.5 + Math.sin(seed * 19.37) * displace;
+        const my = (y0 + y1) * 0.5 + Math.cos(seed * 27.13) * displace;
+        drawLightningBolt(ctx, x0, y0, mx, my, seed * 1.7 + 0.3, displace * 0.52, depth - 1);
+        drawLightningBolt(ctx, mx, my, x1, y1, seed * 2.3 + 1.1, displace * 0.52, depth - 1);
+      }
 
       function render2DMini(nowMs) {
         const rect = c2d.getBoundingClientRect();
@@ -2370,56 +2437,175 @@
         ctx.globalCompositeOperation = "lighter";
 
         const cx = w * 0.5;
-        const cy = h * 0.56;
-        const maxR = Math.min(w, h) * 0.42;
+        const cy = h * 0.55;
+        const t = nowMs * 0.001;
+        const maxR = Math.min(w, h) * 0.44;
 
-        // 同心レーダーリング
-        for (let i = 1; i <= 3; i++) {
-          ctx.strokeStyle = `rgba(0, 255, 204, ${0.14 * i})`;
-          ctx.lineWidth = 1;
+        // 2D電磁フィールド＆渦巻くストリームライン
+        for (let arm = 0; arm < 4; arm++) {
+          const baseAng = (arm / 4) * Math.PI * 2 + t * 0.9;
+          ctx.strokeStyle = arm % 2 === 0 ? "rgba(0, 255, 204, 0.24)" : "rgba(0, 212, 255, 0.2)";
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.arc(cx, cy, (maxR / 3) * i, 0, Math.PI * 2);
+          for (let step = 0; step <= 26; step++) {
+            const u = step / 26;
+            const r = 8 + u * maxR;
+            const a = baseAng + u * 2.4 + Math.sin(t * 3.0 + u * 6.0) * 0.14;
+            const px = cx + Math.cos(a) * r;
+            const py = cy + Math.sin(a) * r * 0.78;
+            if (step === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
           ctx.stroke();
         }
 
-        // スイープビーム
-        const sweep = (nowMs * 0.0022) % (Math.PI * 2);
-        ctx.strokeStyle = "rgba(0, 255, 204, 0.85)";
-        ctx.lineWidth = 1.6;
+        // 拡張する電磁ショックウェーブリング
+        for (let i = 0; i < 4; i++) {
+          const phase = ((t * 0.65 + i * 0.25) % 1);
+          const rad = 10 + phase * maxR * 1.12;
+          const grad = ctx.createRadialGradient(cx, cy, Math.max(1, rad - 8), cx, cy, rad + 4);
+          grad.addColorStop(0, "rgba(0, 255, 204, 0)");
+          grad.addColorStop(0.7, `rgba(0, 255, 204, ${(1 - phase) * 0.36})`);
+          grad.addColorStop(1, "rgba(0, 212, 255, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2 * (1 - phase * 0.5);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rad * 1.15, rad * 0.85, t * 0.3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // レーダースイープ扇形グラデーション＆ビーム
+        const sweep = (t * 2.1) % (Math.PI * 2);
+        const sweepGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR);
+        sweepGrad.addColorStop(0, "rgba(0, 255, 204, 0.35)");
+        sweepGrad.addColorStop(1, "rgba(0, 255, 204, 0)");
+        ctx.fillStyle = sweepGrad;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(sweep) * maxR, cy + Math.sin(sweep) * maxR);
+        ctx.arc(cx, cy, maxR, sweep - 0.55, sweep);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#00ffcc";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(sweep) * maxR, cy + Math.sin(sweep) * maxR * 0.85);
         ctx.stroke();
 
-        // レーダー検知パルス＆ブリップ
-        radarBlips.forEach((b, idx) => {
-          const bx = cx + Math.cos(b.angle + nowMs * 0.0004) * maxR * b.dist;
-          const by = cy + Math.sin(b.angle + nowMs * 0.0004) * maxR * b.dist;
-          const pulse = ((nowMs * 0.0014 + idx * 0.35) % 1);
+        // 分岐する電磁嵐ライトニングアーク
+        for (let b = 0; b < 3; b++) {
+          const a0 = t * 1.7 + b * 2.09;
+          const a1 = a0 + 1.1 + 0.4 * Math.sin(t * 5.0 + b);
+          const x0 = cx + Math.cos(a0) * (maxR * 0.88);
+          const y0 = cy + Math.sin(a0) * (maxR * 0.72);
+          const x1 = cx + Math.cos(a1) * (maxR * 0.88);
+          const y1 = cy + Math.sin(a1) * (maxR * 0.72);
 
-          ctx.strokeStyle = `rgba(0, 255, 204, ${(1 - pulse) * 0.65})`;
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = b === 0 ? "rgba(0, 255, 204, 0.9)" : "rgba(0, 212, 255, 0.7)";
+          ctx.lineWidth = b === 0 ? 1.8 : 1.2;
           ctx.beginPath();
-          ctx.arc(bx, by, 3 + pulse * 14, 0, Math.PI * 2);
+          ctx.moveTo(x0, y0);
+          drawLightningBolt(ctx, x0, y0, x1, y1, t * 12.0 + b * 9.1, 14, 4);
+          ctx.stroke();
+        }
+
+        // 高速スパーク＆プラズマ粒子
+        particles2D.forEach((p, idx) => {
+          p.angle += p.speed;
+          const wobble = Math.sin(t * 4.2 + idx) * 6;
+          const r = ((p.rad + wobble) % maxR + maxR) % maxR;
+          const px = cx + Math.cos(p.angle) * r * 1.12;
+          const py = cy + Math.sin(p.angle) * r * 0.82;
+          const tailX = cx + Math.cos(p.angle - p.speed * 5) * r * 1.12;
+          const tailY = cy + Math.sin(p.angle - p.speed * 5) * r * 0.82;
+
+          ctx.strokeStyle = p.hueShift === 0 ? "rgba(0, 255, 204, 0.75)" : "rgba(0, 212, 255, 0.65)";
+          ctx.lineWidth = p.size * 0.75;
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(px, py);
           ctx.stroke();
 
-          ctx.fillStyle = "#00ffcc";
+          ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
+          ctx.arc(px, py, p.size * 0.55, 0, Math.PI * 2);
           ctx.fill();
         });
+
+        // 中心電磁コア
+        const coreGlow = ctx.createRadialGradient(cx, cy, 1, cx, cy, 22);
+        coreGlow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        coreGlow.addColorStop(0.35, "rgba(0, 255, 204, 0.75)");
+        coreGlow.addColorStop(1, "rgba(0, 255, 204, 0)");
+        ctx.fillStyle = coreGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.restore();
       }
 
-      // --- 3Dカード：ネオングリッドトンネル＆ボロノイ破砕多面体 ---
+      // --- 3Dカード：立体多面体・パースペクティブグリッドトンネル・ボロノイ破砕＆衝撃波 ---
       const c3d = document.getElementById("canvas3D");
-      const voronoiShards = Array.from({ length: 12 }, (_, i) => ({
-        ang: (i / 12) * Math.PI * 2,
-        rad: 12 + (i % 3) * 7,
-        sz: 6 + (i % 4) * 2.5,
-        spin: i % 2 === 0 ? 1 : -1
-      }));
+      // 3D正八面体頂点＆エッジ
+      const octaVerts = [
+        [0, 1.35, 0],
+        [0, -1.35, 0],
+        [1.25, 0, 0],
+        [-1.25, 0, 0],
+        [0, 0, 1.25],
+        [0, 0, -1.25]
+      ];
+      const octaEdges = [
+        [0, 2], [0, 3], [0, 4], [0, 5],
+        [1, 2], [1, 3], [1, 4], [1, 5],
+        [2, 4], [4, 3], [3, 5], [5, 2]
+      ];
+
+      const shards3D = Array.from({ length: 18 }, (_, i) => {
+        const theta = (i / 18) * Math.PI * 2;
+        const phi = ((i * 7) % 11) / 11 - 0.5;
+        return {
+          dirX: Math.cos(theta) * Math.cos(phi),
+          dirY: Math.sin(phi) * 1.15,
+          dirZ: Math.sin(theta) * Math.cos(phi),
+          baseDist: 16 + (i % 4) * 9,
+          size: 6.5 + (i % 4) * 2.8,
+          rotSpeed: (0.0022 + (i % 3) * 0.0012) * (i % 2 === 0 ? 1 : -1),
+          phaseOffset: i * 0.42
+        };
+      });
+
+      function rot3DPoint(pt, ax, ay, az) {
+        let [x, y, z] = pt;
+        let c = Math.cos(ax), s = Math.sin(ax);
+        let y1 = y * c - z * s;
+        let z1 = y * s + z * c;
+        y = y1; z = z1;
+
+        c = Math.cos(ay); s = Math.sin(ay);
+        let x1 = x * c + z * s;
+        let z2 = -x * s + z * c;
+        x = x1; z = z2;
+
+        c = Math.cos(az); s = Math.sin(az);
+        let x2 = x * c - y * s;
+        let y2 = x * s + y * c;
+        return [x2, y2, z];
+      }
+
+      function project3D(pt, cx, cy, scale) {
+        const fov = 3.6;
+        const depth = Math.max(1.1, fov - pt[2]);
+        const k = fov / depth;
+        return {
+          x: cx + pt[0] * k * scale,
+          y: cy + pt[1] * k * scale,
+          z: pt[2],
+          k
+        };
+      }
 
       function render3DMini(nowMs) {
         const rect = c3d.getBoundingClientRect();
@@ -2431,37 +2617,92 @@
         ctx.globalCompositeOperation = "lighter";
 
         const cx = w * 0.5;
-        const cy = h * 0.56;
+        const cy = h * 0.55;
+        const t = nowMs * 0.001;
 
-        // ネオングリッドトンネル
-        const shift = (nowMs * 0.00075) % 1;
-        for (let rIdx = 0; rIdx < 5; rIdx++) {
-          const t = (rIdx + shift) / 5;
-          const boxW = (28 + t * w * 0.92);
-          const boxH = (18 + t * h * 0.78);
-          ctx.strokeStyle = rIdx % 2 === 0 ? `rgba(255, 0, 85, ${0.16 + t * 0.35})` : `rgba(255, 153, 0, ${0.16 + t * 0.35})`;
-          ctx.lineWidth = 1.1;
-          ctx.strokeRect(cx - boxW * 0.5, cy - boxH * 0.5, boxW, boxH);
+        // 3Dパースペクティブグリッドトンネル（奥行きスクロール＋収束ライン）
+        const tunnelPhase = (t * 0.55) % 1;
+        const numRings = 7;
+        for (let rIdx = 0; rIdx < numRings; rIdx++) {
+          const depthT = (rIdx + tunnelPhase) / numRings;
+          const persp = Math.pow(depthT, 1.55);
+          const rw = (18 + persp * w * 1.18);
+          const rh = (12 + persp * h * 0.96);
+          const alpha = 0.08 + persp * 0.42;
+
+          ctx.strokeStyle = rIdx % 2 === 0 ? `rgba(255, 0, 85, ${alpha})` : `rgba(255, 153, 0, ${alpha})`;
+          ctx.lineWidth = 1.0 + persp * 1.4;
+          ctx.strokeRect(cx - rw * 0.5, cy - rh * 0.5, rw, rh);
         }
 
-        // ボロノイ破砕フラグメント
-        const fracture = 0.5 + 0.5 * Math.sin(nowMs * 0.0028);
-        voronoiShards.forEach((sh, idx) => {
-          const dist = sh.rad + fracture * 18;
-          const x = cx + Math.cos(sh.ang + nowMs * 0.0013) * dist;
-          const y = cy + Math.sin(sh.ang + nowMs * 0.0013) * dist * 0.72;
-          const rot = nowMs * 0.003 * sh.spin + idx;
+        // トンネルコーナーの透視投影ライン
+        const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        corners.forEach(([sx, sy], idx) => {
+          ctx.strokeStyle = idx % 2 === 0 ? "rgba(255, 0, 85, 0.28)" : "rgba(255, 153, 0, 0.28)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(cx + sx * 9, cy + sy * 6);
+          ctx.lineTo(cx + sx * w * 0.62, cy + sy * h * 0.54);
+          ctx.stroke();
+        });
+
+        // 衝突破砕サイクル（収束 → 衝撃フラッシュ → ボロノイ破砕飛散）
+        const cycle = (t * 0.45) % 1;
+        const shatterFactor = cycle < 0.25 ? (cycle / 0.25) * 0.25 : 0.25 + Math.sin(((cycle - 0.25) / 0.75) * Math.PI) * 0.95;
+
+        // 衝突点インパクトリング
+        if (cycle > 0.22 && cycle < 0.75) {
+          const blast = (cycle - 0.22) / 0.53;
+          ctx.strokeStyle = `rgba(255, 153, 0, ${(1 - blast) * 0.75})`;
+          ctx.lineWidth = 2.4 * (1 - blast * 0.6);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 12 + blast * Math.min(w, h) * 0.45, 9 + blast * Math.min(w, h) * 0.34, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 中心で回転する3Dワイヤーフレーム多面体（オクタヘドロン）
+        const polyScale = Math.min(w, h) * (0.24 - shatterFactor * 0.05);
+        const rotPts = octaVerts.map((v) =>
+          project3D(rot3DPoint(v, t * 1.15, t * 1.55, t * 0.75), cx, cy, Math.max(10, polyScale))
+        );
+
+        octaEdges.forEach(([i, j], eIdx) => {
+          const pA = rotPts[i];
+          const pB = rotPts[j];
+          const avgZ = (pA.z + pB.z) * 0.5;
+          const depthAlpha = Math.min(1, Math.max(0.25, (avgZ + 1.5) / 3.0));
+          ctx.strokeStyle = eIdx % 2 === 0 ? `rgba(255, 0, 85, ${depthAlpha})` : `rgba(255, 153, 0, ${depthAlpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+        });
+
+        // ボロノイ破砕フラグメント（3D奥行き投影＋回転＋トレイル）
+        shards3D.forEach((sh, idx) => {
+          const rotVec = rot3DPoint([sh.dirX, sh.dirY, sh.dirZ], t * 0.65 + sh.phaseOffset, t * 0.9, t * 0.45);
+          const dist = sh.baseDist + shatterFactor * Math.min(w, h) * 0.32;
+          const x3 = rotVec[0] * dist;
+          const y3 = rotVec[1] * dist;
+          const z3 = rotVec[2] * dist * 0.025;
+          const proj = project3D([x3 * 0.032, y3 * 0.032, z3], cx, cy, 42);
+
+          const selfRot = nowMs * sh.rotSpeed + idx * 0.9;
+          const sz = sh.size * proj.k * (0.8 + shatterFactor * 0.35);
 
           ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(rot);
-          ctx.strokeStyle = idx % 2 === 0 ? "#ff0055" : "#ff9900";
-          ctx.fillStyle = idx % 2 === 0 ? "rgba(255, 0, 85, 0.22)" : "rgba(255, 153, 0, 0.22)";
-          ctx.lineWidth = 1.3;
+          ctx.translate(proj.x, proj.y);
+          ctx.rotate(selfRot);
+          const isMag = idx % 2 === 0;
+          ctx.strokeStyle = isMag ? "#ff0055" : "#ff9900";
+          ctx.fillStyle = isMag ? "rgba(255, 0, 85, 0.24)" : "rgba(255, 153, 0, 0.24)";
+          ctx.lineWidth = 1.45;
           ctx.beginPath();
-          ctx.moveTo(0, -sh.sz);
-          ctx.lineTo(sh.sz * 0.95, sh.sz * 0.45);
-          ctx.lineTo(-sh.sz * 0.85, sh.sz * 0.75);
+          ctx.moveTo(0, -sz * 1.15);
+          ctx.lineTo(sz * 0.98, sz * 0.38);
+          ctx.lineTo(-sz * 0.2, sz * 0.95);
+          ctx.lineTo(-sz * 0.92, sz * 0.22);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
@@ -2471,7 +2712,7 @@
         ctx.restore();
       }
 
-      // --- 4Dカード：6面回転テッセラクト投影 ---
+      // --- 4Dカード：6軸回転テッセラクト（インナー＆アウター超立方体・W軸位相シフト・4Dソナー波紋） ---
       const c4d = document.getElementById("canvas4D");
       const tessVerts = [];
       for (let mask = 0; mask < 16; mask++) {
@@ -2489,17 +2730,18 @@
           if (i < j) tessEdges.push([i, j]);
         }
       }
-      // 4D超立方体の6つの2D正方形面（各面4頂点）
       const tessFaces = [
         [0, 1, 3, 2],
         [4, 5, 7, 6],
         [0, 1, 5, 4],
         [2, 3, 7, 6],
         [0, 2, 6, 4],
-        [1, 3, 7, 5]
+        [1, 3, 7, 5],
+        [8, 9, 11, 10],
+        [12, 13, 15, 14]
       ];
 
-      function rot4(v, a, b, ang) {
+      function rot4Plane(v, a, b, ang) {
         const c = Math.cos(ang);
         const s = Math.sin(ang);
         const va = v[a];
@@ -2519,40 +2761,69 @@
 
         const t = nowMs * 0.001;
         const cx = w * 0.5;
-        const cy = h * 0.56;
-        const scale = Math.min(w, h) * 0.22;
-        const wShift = Math.sin(t * 1.8) * 0.55;
+        const cy = h * 0.55;
+        const scale = Math.min(w, h) * 0.24;
+
+        // 第4空間軸（W軸）位相シフト＆6軸（XY, XZ, XW, YZ, YW, ZW）回転
+        const wPhase = Math.sin(t * 1.85) * 0.65;
+        const angles = [
+          t * 0.55,
+          t * 0.43,
+          t * 0.92,
+          t * 0.38,
+          t * 0.78,
+          t * 0.67
+        ];
+
+        // 4Dソナー同心位相リング
+        for (let sIdx = 0; sIdx < 4; sIdx++) {
+          const phase = ((t * 0.52 + sIdx * 0.25) % 1);
+          const rad = 14 + phase * Math.min(w, h) * 0.48;
+          ctx.strokeStyle = sIdx % 2 === 0
+            ? `rgba(184, 41, 255, ${(1 - phase) * 0.34})`
+            : `rgba(0, 212, 255, ${(1 - phase) * 0.34})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rad * 1.22, rad * 0.86, Math.sin(t * 0.6) * 0.25, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         const pts = tessVerts.map((src) => {
           const v = [src[0], src[1], src[2], src[3]];
-          rot4(v, 0, 1, t * 0.52);
-          rot4(v, 0, 3, t * 0.88);
-          rot4(v, 1, 2, t * 0.44);
-          rot4(v, 2, 3, t * 0.74);
+          rot4Plane(v, 0, 1, angles[0]); // XY
+          rot4Plane(v, 0, 2, angles[1]); // XZ
+          rot4Plane(v, 0, 3, angles[2]); // XW
+          rot4Plane(v, 1, 2, angles[3]); // YZ
+          rot4Plane(v, 1, 3, angles[4]); // YW
+          rot4Plane(v, 2, 3, angles[5]); // ZW
 
-          const wVal = v[3] + wShift;
-          const k4 = 3.0 / Math.max(0.85, 3.0 - wVal);
+          const wVal = v[3] + wPhase;
+          const d4 = 2.9;
+          const k4 = d4 / Math.max(0.8, d4 - wVal);
           const x3 = v[0] * k4;
           const y3 = v[1] * k4;
           const z3 = v[2] * k4;
-          const k3 = 3.5 / Math.max(1.0, 3.5 - z3 * 0.65);
+
+          const d3 = 3.4;
+          const k3 = d3 / Math.max(1.0, d3 - z3 * 0.62);
 
           return {
             x: cx + x3 * k3 * scale,
             y: cy + y3 * k3 * scale,
-            wVal
+            wVal,
+            k4
           };
         });
 
-        // 6面（フェース）の半透明発光描画
+        // 4D超立方体フェイスの量子グラデーション描画
         tessFaces.forEach((quad, fIdx) => {
           const avgW = (pts[quad[0]].wVal + pts[quad[1]].wVal + pts[quad[2]].wVal + pts[quad[3]].wVal) * 0.25;
-          const mixVal = Math.min(1, Math.max(0, (avgW + 1.5) / 3.0));
-          const r = Math.round(184 * (1 - mixVal));
-          const g = Math.round(41 * (1 - mixVal) + 212 * mixVal);
+          const phaseMix = Math.min(1, Math.max(0, (avgW + 1.55) / 3.1));
+          const r = Math.round(184 * (1 - phaseMix));
+          const g = Math.round(41 * (1 - phaseMix) + 212 * phaseMix);
           const b = 255;
 
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.05 + (fIdx % 3) * 0.02})`;
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.06 + (fIdx % 3) * 0.022})`;
           ctx.beginPath();
           quad.forEach((idx, k) => {
             if (k === 0) ctx.moveTo(pts[idx].x, pts[idx].y);
@@ -2562,21 +2833,34 @@
           ctx.fill();
         });
 
-        // エッジ描画
+        // 4Dエッジ（W軸深度に応じて太さと量子バイオレット↔エレクトリックブルーを補間）
         tessEdges.forEach(([i, j]) => {
           const a = pts[i];
           const b = pts[j];
-          const mixVal = Math.min(1, Math.max(0, ((a.wVal + b.wVal) * 0.5 + 1.5) / 3.0));
-          const r = Math.round(184 * (1 - mixVal));
-          const g = Math.round(41 * (1 - mixVal) + 212 * mixVal);
+          const avgW = (a.wVal + b.wVal) * 0.5;
+          const phaseMix = Math.min(1, Math.max(0, (avgW + 1.55) / 3.1));
+          const r = Math.round(184 * (1 - phaseMix));
+          const g = Math.round(41 * (1 - phaseMix) + 212 * phaseMix);
           const bl = 255;
+          const alpha = 0.35 + phaseMix * 0.6;
 
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, 0.85)`;
-          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${alpha})`;
+          ctx.lineWidth = 1.0 + phaseMix * 1.1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
+        });
+
+        // 射影頂点ノード（W位相ハイライト）
+        pts.forEach((pt, idx) => {
+          const phaseMix = Math.min(1, Math.max(0, (pt.wVal + 1.55) / 3.1));
+          const r = Math.round(184 * (1 - phaseMix));
+          const g = Math.round(41 * (1 - phaseMix) + 212 * phaseMix);
+          ctx.fillStyle = `rgba(${r}, ${g}, 255, 0.9)`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.5 + phaseMix * 1.6 + (idx % 2) * 0.4, 0, Math.PI * 2);
+          ctx.fill();
         });
 
         ctx.restore();
