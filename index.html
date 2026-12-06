@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">DIMENSION SERIES // 2D·3D·4D 次元ポータル</title>
+  <meta name="description" id="pageDesc" content="個人開発の2D・3D・4Dブラウザゲームシリーズ（STORM DIGGER ∞ / HYPER SHATTER 4WD / PHASE INFILTRATOR 4D）とGitHubリポジトリを統合したWebGL＆Web Audioポータルサイト。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Orbitron:wght@600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #02040a;
+      --bg-glass: rgba(8, 13, 25, 0.72);
+      --bg-glass-active: rgba(14, 22, 42, 0.9);
+      --border-glass: rgba(148, 163, 184, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --c-2d: #00ffcc;
+      --c-2d-glow: rgba(0, 255, 204, 0.46);
+      --c-2d-soft: rgba(0, 255, 204, 0.15);
+
+      --c-3d-a: #ff0055;
+      --c-3d-b: #ff9900;
+      --c-3d-glow: rgba(255, 0, 85, 0.46);
+      --c-3d-soft: rgba(255, 0, 85, 0.16);
+
+      --c-4d-a: #b829ff;
+      --c-4d-b: #00d4ff;
+      --c-4d-glow: rgba(184, 41, 255, 0.5);
+      --c-4d-soft: rgba(184, 41, 255, 0.16);
+
+      --active-accent: #00ffcc;
+      --active-accent-b: #00d4ff;
+      --active-glow: rgba(0, 255, 204, 0.42);
+
+      --font-display: 'Orbitron', sans-serif;
+      --font-tech: 'Rajdhani', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
+      --font-body: 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: clamp(0.94rem, 1.05vw, 1.02rem);
+      line-height: 1.65;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 全画面 WebGL / 2D Canvas 背景 */
+    #bgShaderCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+      display: block;
+    }
+
+    .scanline-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(2, 4, 10, 0.26) 3px,
+        rgba(2, 4, 10, 0.26) 4px
+      );
+      opacity: 0.5;
+    }
+
+    .portal-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 32px) clamp(14px, 3vw, 28px) clamp(48px, 6vw, 76px);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ヘッダー */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: clamp(14px, 2.2vw, 20px) clamp(16px, 2.8vw, 26px);
+      margin-bottom: clamp(18px, 2.8vw, 28px);
+      background: var(--bg-glass);
+      border: 1px solid var(--active-accent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: border-color 0.3s ease;
+    }
+
+    .brand-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-tech);
+      font-size: clamp(0.76rem, 1vw, 0.88rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--active-accent);
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--active-accent);
+      box-shadow: 0 0 12px var(--active-glow);
+      animation: dot-pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.22rem, 2.8vw, 1.98rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+      background: linear-gradient(90deg, #ffffff 8%, var(--c-2d) 44%, var(--c-3d-a) 70%, var(--c-4d-a) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      word-break: break-word;
+    }
+
+    .brand-subtitle {
+      font-size: clamp(0.84rem, 1.15vw, 0.95rem);
+      color: var(--text-muted);
+    }
+
+    /* 言語切替スイッチ */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      background: rgba(2, 4, 10, 0.88);
+      border: 1px solid var(--border-glass);
+      border-radius: 8px;
+    }
+
+    .lang-btn {
+      min-height: 48px;
+      min-width: 52px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .lang-btn.active {
+      color: #02040a;
+      background: linear-gradient(135deg, var(--active-accent), var(--active-accent-b));
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 18px var(--active-glow);
+    }
+
+    /* ワンボタン次元切替＆オーディオデッキ（上部配置・タップ領域48px以上） */
+    .dim-control-deck {
+      position: relative;
+      padding: clamp(16px, 2.4vw, 24px);
+      margin-bottom: clamp(22px, 3.2vw, 34px);
+      background: var(--bg-glass);
+      border: 1px solid var(--active-accent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 24px var(--active-glow);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .deck-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .deck-heading-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .deck-label {
+      font-family: var(--font-display);
+      font-size: clamp(0.88rem, 1.3vw, 1.05rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+
+    .deck-active-readout {
+      font-family: var(--font-code);
+      font-size: 0.8rem;
+      color: var(--active-accent);
+    }
+
+    .audio-controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-toggle-btn {
+      min-height: 48px;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-family: var(--font-tech);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .audio-toggle-btn:hover,
+    .audio-toggle-btn.is-playing {
+      border-color: var(--active-accent);
+      color: var(--active-accent);
+      box-shadow: 0 0 14px var(--active-glow);
+    }
+
+    .dim-switch-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .dim-switch-btn {
+      min-height: 52px;
+      padding: 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(5, 9, 18, 0.84);
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-size: clamp(0.82rem, 1.15vw, 0.96rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .dim-switch-btn:hover {
+      color: #ffffff;
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .dim-switch-btn[data-dim-target="2d"].active {
+      color: #02040a;
+      background: var(--c-2d);
+      border-color: var(--c-2d);
+      box-shadow: 0 0 22px var(--c-2d-glow);
+    }
+
+    .dim-switch-btn[data-dim-target="3d"].active {
+      color: #02040a;
+      background: linear-gradient(135deg, var(--c-3d-a), var(--c-3d-b));
+      border-color: var(--c-3d-a);
+      box-shadow: 0 0 22px var(--c-3d-glow);
+    }
+
+    .dim-switch-btn[data-dim-target="4d"].active {
+      color: #02040a;
+      background: linear-gradient(135deg, var(--c-4d-a), var(--c-4d-b));
+      border-color: var(--c-4d-a);
+      box-shadow: 0 0 22px var(--c-4d-glow);
+    }
+
+    .dim-switch-btn[data-dim-target="cycle"] {
+      color: #ffffff;
+      border-color: rgba(0, 212, 255, 0.42);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .dim-switch-btn[data-dim-target="cycle"]:hover {
+      border-color: var(--c-4d-b);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.35);
+    }
+
+    /* オーディオ波形ビジュアライザー */
+    .wave-visualizer-wrap {
+      position: relative;
+      height: 54px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(2, 4, 10, 0.85);
+    }
+
+    #waveCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ヒーローセクション */
+    .hero-panel {
+      position: relative;
+      padding: clamp(22px, 3.6vw, 38px);
+      margin-bottom: clamp(28px, 4vw, 44px);
+      background: var(--bg-glass);
+      border: 1px solid rgba(184, 41, 255, 0.3);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px));
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.62);
+      overflow: hidden;
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--c-2d), var(--c-3d-a), var(--c-3d-b), var(--c-4d-a), var(--c-4d-b));
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-badge {
+      font-family: var(--font-tech);
+      font-size: clamp(0.76rem, 0.95vw, 0.86rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 4px 12px;
+      color: var(--active-accent);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--active-accent);
+      text-transform: uppercase;
+    }
+
+    .hero-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.32rem, 3.3vw, 2.38rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.24;
+      margin-bottom: 14px;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .hero-lead {
+      max-width: 880px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+    }
+
+    .env-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* セクション見出し */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.12rem, 2.2vw, 1.62rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-title .bar {
+      width: 10px;
+      height: 22px;
+      background: linear-gradient(180deg, var(--c-2d), var(--c-4d-a));
+      display: inline-block;
+    }
+
+    .sec-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* 3枚の次元カード（PC 3カラム / タブレット可変 / スマホ 1カラム） */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(18px, 2.4vw, 28px);
+      margin-bottom: clamp(44px, 6vw, 72px);
+    }
+
+    .dim-card {
+      --a1: var(--c-2d);
+      --a2: var(--c-2d);
+      --glow: var(--c-2d-glow);
+      --soft: var(--c-2d-soft);
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(18px, 2.2vw, 24px);
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+      transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        background-color 0.3s ease;
+      overflow: hidden;
+    }
+
+    .dim-card[data-dim="2d"] {
+      --a1: #00ffcc;
+      --a2: #00ffcc;
+      --glow: rgba(0, 255, 204, 0.46);
+      --soft: rgba(0, 255, 204, 0.15);
+    }
+
+    .dim-card[data-dim="3d"] {
+      --a1: #ff0055;
+      --a2: #ff9900;
+      --glow: rgba(255, 0, 85, 0.46);
+      --soft: rgba(255, 0, 85, 0.16);
+    }
+
+    .dim-card[data-dim="4d"] {
+      --a1: #b829ff;
+      --a2: #00d4ff;
+      --glow: rgba(184, 41, 255, 0.5);
+      --soft: rgba(184, 41, 255, 0.16);
+    }
+
+    .dim-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 78px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--a1), var(--a2));
+      box-shadow: 0 0 14px var(--glow);
+      transition: width 0.35s ease;
+    }
+
+    /* ワンボタン次元切替で選択中のカードをネオン強調発光 */
+    .dim-card.is-selected {
+      transform: translateY(-7px);
+      background: var(--bg-glass-active);
+      border-color: var(--a1);
+      box-shadow:
+        0 22px 50px rgba(0, 0, 0, 0.72),
+        0 0 34px var(--glow),
+        inset 0 0 24px rgba(255, 255, 255, 0.04);
+    }
+
+    .dim-card.is-selected::before {
+      width: 100%;
+    }
+
+    .dim-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--a1);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 26px var(--glow);
+    }
+
+    .mini-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 164px;
+      margin-bottom: 18px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #02040a;
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.85);
+    }
+
+    .mini-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mini-hud {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      font-family: var(--font-code);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: rgba(248, 250, 252, 0.88);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .card-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .dim-pill {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      color: var(--a1);
+      background: var(--soft);
+      border: 1px solid var(--a1);
+    }
+
+    .focus-trigger-btn {
+      min-height: 48px;
+      padding: 0 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-code);
+      font-size: 0.74rem;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .focus-trigger-btn:hover {
+      color: var(--a1);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .card-game-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.12rem, 1.5vw, 1.38rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      color: #ffffff;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .card-genre {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--a2);
+      margin-bottom: 12px;
+    }
+
+    .card-body-copy {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .feature-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .feature-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      padding: 4px 9px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 4px;
+    }
+
+    /* カード内ボタン群（PLAYボタン＆GitHubリポジトリボタンの両方を配置・高さ48px以上） */
+    .card-actions {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-play-game {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #02040a;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      box-shadow: 0 0 18px var(--glow);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-play-game:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px var(--glow);
+    }
+
+    .btn-play-game svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-github-repo {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: var(--font-tech);
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--a1);
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-github-repo:hover {
+      color: #02040a;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      box-shadow: 0 0 18px var(--glow);
+    }
+
+    .btn-github-repo svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* GitHubリポジトリスペース（SOURCE REPOSITORIES） */
+    .repo-space {
+      position: relative;
+      padding: clamp(22px, 3.4vw, 36px);
+      margin-bottom: clamp(36px, 5vw, 56px);
+      background: var(--bg-glass);
+      border: 1px solid rgba(0, 255, 204, 0.26);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65);
+    }
+
+    .repo-lead {
+      max-width: 840px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      font-size: 0.94rem;
+    }
+
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(18px, 2.4vw, 26px);
+    }
+
+    .repo-card {
+      --r1: var(--c-2d);
+      --r2: var(--c-2d);
+      --rglow: var(--c-2d-glow);
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(18px, 2.2vw, 24px);
+      background: rgba(4, 8, 17, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-top: 3px solid var(--r1);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .repo-card[data-dim="2d"] {
+      --r1: #00ffcc;
+      --r2: #00ffcc;
+      --rglow: rgba(0, 255, 204, 0.38);
+    }
+
+    .repo-card[data-dim="3d"] {
+      --r1: #ff0055;
+      --r2: #ff9900;
+      --rglow: rgba(255, 0, 85, 0.4);
+    }
+
+    .repo-card[data-dim="4d"] {
+      --r1: #b829ff;
+      --r2: #00d4ff;
+      --rglow: rgba(184, 41, 255, 0.44);
+    }
+
+    .repo-card::after {
+      content: "01100111 01101100 01110011 01101100 // DIMENSION_KERNEL // 2D_3D_4D";
+      position: absolute;
+      inset: 0;
+      padding: 14px;
+      font-family: var(--font-code);
+      font-size: 0.68rem;
+      line-height: 1.5;
+      letter-spacing: 0.1em;
+      color: var(--r1);
+      background:
+        radial-gradient(circle at 82% 14%, var(--rglow), transparent 62%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 255, 204, 0.035) 0px,
+          rgba(0, 255, 204, 0.035) 1px,
+          transparent 1px,
+          transparent 14px
+        );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+      word-break: break-all;
+    }
+
+    .repo-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--r1);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 24px var(--rglow);
+    }
+
+    .repo-card:hover::after {
+      opacity: 0.25;
+    }
+
+    .repo-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .repo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .repo-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--r1);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--r1);
+      box-shadow: 0 0 14px var(--rglow);
+    }
+
+    .repo-icon-box svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .branch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-code);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .branch-badge svg {
+      width: 13px;
+      height: 13px;
+      color: var(--r2);
+    }
+
+    .repo-path {
+      font-family: var(--font-code);
+      font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .repo-path .accent-repo {
+      color: var(--r1);
+    }
+
+    .repo-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .tech-badge {
+      font-family: var(--font-code);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+    }
+
+    .repo-action {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .repo-link-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: var(--font-tech);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--r1);
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .repo-link-btn:hover {
+      color: #02040a;
+      background: linear-gradient(135deg, var(--r1), var(--r2));
+      box-shadow: 0 0 20px var(--rglow);
+    }
+
+    .repo-link-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* フッター */
+    .site-footer {
+      padding: clamp(20px, 3vw, 30px);
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .credit-role {
+      font-family: var(--font-tech);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .credit-id {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .footer-gh-link {
+      min-height: 48px;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: var(--font-tech);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .footer-gh-link:hover {
+      color: var(--c-2d);
+      border-color: var(--c-2d);
+      background: rgba(0, 255, 204, 0.1);
+    }
+
+    .footer-gh-link svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .safety-note {
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: #f8fafc;
+      background: rgba(0, 255, 204, 0.06);
+      border-left: 3px solid var(--c-2d);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .footer-copy {
+      font-family: var(--font-code);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    @media (max-width: 1024px) {
+      .cards-grid,
+      .repo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dim-switch-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .cards-grid,
+      .repo-grid,
+      .dim-switch-buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .lang-switcher {
+        width: 100%;
+      }
+
+      .lang-btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgShaderCanvas" aria-hidden="true"></canvas>
+  <div class="scanline-veil" aria-hidden="true"></div>
+
+  <div class="portal-shell">
+    <!-- ヘッダー -->
+    <header class="top-header">
+      <div class="brand-col">
+        <div class="brand-eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="headerEyebrow">量子サイバネティクス // 2D·3D·4D 次元ポータル</span>
+        </div>
+        <h1 class="brand-title" id="headerTitle">DIMENSION SERIES</h1>
+        <p class="brand-subtitle" id="headerSubtitle">個人開発2D・3D・4Dブラウザゲーム＆オープンソース・リポジトリ</p>
+      </div>
+
+      <nav class="lang-switcher" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="ja">JP</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="zh">ZH</button>
+      </nav>
+    </header>
+
+    <!-- ワンボタン次元切替＆Web Audioシンセデッキ -->
+    <section class="dim-control-deck" aria-label="Dimension & Audio Switcher">
+      <div class="deck-top-row">
+        <div class="deck-heading-wrap">
+          <span class="deck-label" id="deckLabel">ワンボタン次元切替＆リアルタイム音響</span>
+          <span class="deck-active-readout" id="deckReadout">ACTIVE: 2D // EMERALD CYAN · PENTATONIC</span>
+        </div>
+
+        <div class="audio-controls-inline">
+          <button type="button" class="audio-toggle-btn" id="audioToggleBtn" aria-pressed="false">
+            <span aria-hidden="true">&#9835;</span>
+            <span id="audioToggleLabel">BGM 起動 / 停止</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dim-switch-buttons">
+        <button type="button" class="dim-switch-btn active" data-dim-target="2d" id="btnDim2D">2D</button>
+        <button type="button" class="dim-switch-btn" data-dim-target="3d" id="btnDim3D">3D</button>
+        <button type="button" class="dim-switch-btn" data-dim-target="4d" id="btnDim4D">4D</button>
+        <button type="button" class="dim-switch-btn" data-dim-target="cycle" id="btnDimCycle">CYCLE ↻</button>
+      </div>
+
+      <div class="wave-visualizer-wrap">
+        <canvas id="waveCanvas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <!-- ヒーローセクション -->
+    <section class="hero-panel" aria-labelledby="heroHeading">
+      <div class="hero-badges">
+        <span class="hero-badge" id="heroBadge1">2D → 3D → 4D 次元進化</span>
+        <span class="hero-badge" id="heroBadge2">GLSL＆Web Audio即時生成</span>
+        <span class="hero-badge" id="heroBadge3">オープンソース公開</span>
+      </div>
+      <h2 class="hero-heading" id="heroHeading">電磁の2Dから剛体破砕の3D、そして位相シフトする4D超空間へ。</h2>
+      <p class="hero-lead" id="heroLead">
+        ボタンを押すだけで次元ごとのシェーダー色調・カード発光・自動生成BGMが変化します。ブラウザで即座に遊べる3作品と、各エンジンのGitHubリポジトリをご覧ください。
+      </p>
+      <div class="env-notice">
+        <span aria-hidden="true">&#9672;</span>
+        <span id="envNote">推奨環境：PC・タブレット・スマホの最新ブラウザ（Chrome / Edge / Firefox / Safari）・WebGL/Web Audio対応推奨</span>
+      </div>
+    </section>
+
+    <!-- メイン：2D / 3D / 4D カード -->
+    <section aria-labelledby="gamesSectionTitle">
+      <div class="sec-head">
+        <h2 class="sec-title" id="gamesSectionTitle">
+          <span class="bar" aria-hidden="true"></span>
+          <span id="gamesSectionLabel">次元拡張ブラウザゲーム</span>
+        </h2>
+        <span class="sec-sub" id="gamesSectionSub">2D → 3D → 4D の順に展開する全3作品</span>
+      </div>
+
+      <main class="cards-grid">
+        <!-- 1. 2D作品：STORM DIGGER ∞ -->
+        <article class="dim-card is-selected" data-dim="2d" id="card2D">
+          <div>
+            <div class="mini-canvas-box">
+              <canvas class="mini-canvas" id="canvas2D" aria-hidden="true"></canvas>
+              <div class="mini-hud">
+                <span>2D // EM RADAR</span>
+                <span>#00FFCC</span>
+              </div>
+            </div>
+
+            <div class="card-badge-row">
+              <span class="dim-pill" id="dimPill2D">2D 次元</span>
+              <button type="button" class="focus-trigger-btn" data-select-dim="2d" id="focusBtn2D">2Dフォーカス</button>
+            </div>
+
+            <h3 class="card-game-title">STORM DIGGER ∞</h3>
+            <p class="card-genre" id="genre2D">2D環境変化・地形掘削サンドボックスアクション</p>
+            <p class="card-body-copy" id="desc2D">
+              バイオームや天候・風速・水位・重力の変化に対応しながら地下を掘り進め、深部のコアを回収する2Dサンドボックスアクションです。
+            </p>
+
+            <div class="feature-tags">
+              <span class="feature-tag" id="tag2D_1">バイオーム</span>
+              <span class="feature-tag" id="tag2D_2">天候・風速・水位・重力変化</span>
+              <span class="feature-tag" id="tag2D_3">自動作曲BGM</span>
+              <span class="feature-tag" id="tag2D_4">コア回収ミッション</span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a class="btn-play-game" href="https://korokorokun2006-web.github.io/secondworld.js/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+              <span id="playBtn2D">PLAY</span>
+            </a>
+            <a class="btn-github-repo" href="https://github.com/korokorokun2006-web/secondworld.js" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span id="cardRepoBtn2D">GitHubリポジトリ</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 2. 3D作品：HYPER SHATTER 4WD -->
+        <article class="dim-card" data-dim="3d" id="card3D">
+          <div>
+            <div class="mini-canvas-box">
+              <canvas class="mini-canvas" id="canvas3D" aria-hidden="true"></canvas>
+              <div class="mini-hud">
+                <span>3D // VORONOI TUNNEL</span>
+                <span>#FF0055 / #FF9900</span>
+              </div>
+            </div>
+
+            <div class="card-badge-row">
+              <span class="dim-pill" id="dimPill3D">3D 次元</span>
+              <button type="button" class="focus-trigger-btn" data-select-dim="3d" id="focusBtn3D">3Dフォーカス</button>
+            </div>
+
+            <h3 class="card-game-title">HYPER SHATTER 4WD</h3>
+            <p class="card-genre" id="genre3D">3D物理演算・ボロノイ剛体破砕ドライブアクション</p>
+            <p class="card-body-copy" id="desc3D">
+              4WDマシンの物理挙動で3D空間を疾走し、衝突点からリアルタイム破砕するボロノイ剛体と次元シフトポータルを駆け抜けるドライビングアクションです。
+            </p>
+
+            <div class="feature-tags">
+              <span class="feature-tag" id="tag3D_1">4WD車両物理演算</span>
+              <span class="feature-tag" id="tag3D_2">衝突点リアルタイム破砕</span>
+              <span class="feature-tag" id="tag3D_3">次元シフトポータル</span>
+              <span class="feature-tag" id="tag3D_4">140BPM Dorian自動BGM</span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a class="btn-play-game" href="https://korokorokun2006-web.github.io/thirdworld.js/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+              <span id="playBtn3D">PLAY</span>
+            </a>
+            <a class="btn-github-repo" href="https://github.com/korokorokun2006-web/thirdworld.js" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span id="cardRepoBtn3D">GitHubリポジトリ</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 3. 4D作品：PHASE INFILTRATOR 4D -->
+        <article class="dim-card" data-dim="4d" id="card4D">
+          <div>
+            <div class="mini-canvas-box">
+              <canvas class="mini-canvas" id="canvas4D" aria-hidden="true"></canvas>
+              <div class="mini-hud">
+                <span>4D // 6-FACE TESSERACT</span>
+                <span>#B829FF / #00D4FF</span>
+              </div>
+            </div>
+
+            <div class="card-badge-row">
+              <span class="dim-pill" id="dimPill4D">4D 次元</span>
+              <button type="button" class="focus-trigger-btn" data-select-dim="4d" id="focusBtn4D">4Dフォーカス</button>
+            </div>
+
+            <h3 class="card-game-title">PHASE INFILTRATOR 4D</h3>
+            <p class="card-genre" id="genre4D">4次元空間ステルス・プロシージャルアクション</p>
+            <p class="card-body-copy" id="desc4D">
+              第4の空間軸（W軸）の位相をシフトしてW超平面に潜伏し、4Dソナーで空間構造を探りながら警戒網を突破する4次元ステルスアクションです。
+            </p>
+
+            <div class="feature-tags">
+              <span class="feature-tag" id="tag4D_1">W軸位相シフト</span>
+              <span class="feature-tag" id="tag4D_2">4Dソナー</span>
+              <span class="feature-tag" id="tag4D_3">W超平面ステルス</span>
+              <span class="feature-tag" id="tag4D_4">Mixolydian [5/4] 変拍子BGM</span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a class="btn-play-game" href="https://korokorokun2006-web.github.io/fourworld.js/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+              <span id="playBtn4D">PLAY</span>
+            </a>
+            <a class="btn-github-repo" href="https://github.com/korokorokun2006-web/fourworld.js" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span id="cardRepoBtn4D">GitHubリポジトリ</span>
+            </a>
+          </div>
+        </article>
+      </main>
+    </section>
+
+    <!-- GitHubリポジトリスペース（SOURCE REPOSITORIES） -->
+    <section class="repo-space" aria-labelledby="repoSectionTitle">
+      <div class="sec-head">
+        <h2 class="sec-title" id="repoSectionTitle">
+          <span class="bar" aria-hidden="true"></span>
+          <span id="repoSectionLabel">SOURCE REPOSITORIES // GITHUB</span>
+        </h2>
+        <span class="sec-sub" id="repoSectionSub">各次元エンジンのソースコード＆設計構造</span>
+      </div>
+
+      <p class="repo-lead" id="repoLead">
+        各次元タイトルを支えるコードベースをGitHubリポジトリで公開しています。2D環境変動、3Dボロノイ破砕・車両物理、4D投影・W軸位相演算などの実装を確認できます。
+      </p>
+
+      <div class="repo-grid">
+        <!-- Repo 1: secondworld.js -->
+        <article class="repo-card" data-dim="2d">
+          <div class="repo-inner">
+            <div>
+              <div class="repo-top">
+                <div class="repo-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                  </svg>
+                </div>
+                <span class="branch-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <circle cx="6" cy="18" r="3" />
+                    <path d="M6 9v6M18 9a9 9 0 0 1-9 9" />
+                  </svg>
+                  <span>main</span>
+                </span>
+              </div>
+
+              <h3 class="repo-path">korokorokun2006-web/<span class="accent-repo">secondworld.js</span></h3>
+              <p class="repo-desc" id="repoDesc2D">
+                2D地形掘削、環境パラメータ変動（天候・風速・水位・重力）、自動作曲BGMシステムを実装した2Dゲームリポジトリです。
+              </p>
+
+              <div class="tech-badges">
+                <span class="tech-badge">Pure JavaScript</span>
+                <span class="tech-badge">2D Terrain &amp; Environment</span>
+                <span class="tech-badge">Procedural Audio</span>
+              </div>
+            </div>
+
+            <div class="repo-action">
+              <a class="repo-link-btn" href="https://github.com/korokorokun2006-web/secondworld.js" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                <span id="repoBtn2D">ソースコードを見る</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Repo 2: thirdworld.js -->
+        <article class="repo-card" data-dim="3d">
+          <div class="repo-inner">
+            <div>
+              <div class="repo-top">
+                <div class="repo-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                  </svg>
+                </div>
+                <span class="branch-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <circle cx="6" cy="18" r="3" />
+                    <path d="M6 9v6M18 9a9 9 0 0 1-9 9" />
+                  </svg>
+                  <span>main</span>
+                </span>
+              </div>
+
+              <h3 class="repo-path">korokorokun2006-web/<span class="accent-repo">thirdworld.js</span></h3>
+              <p class="repo-desc" id="repoDesc3D">
+                3D車両物理演算、衝突点からのリアルタイムボロノイ剛体破砕、次元ポータル演出を収めた3Dリポジトリです。
+              </p>
+
+              <div class="tech-badges">
+                <span class="tech-badge">Pure JavaScript</span>
+                <span class="tech-badge">Physics &amp; Voronoi</span>
+                <span class="tech-badge">140BPM Dorian Synth</span>
+              </div>
+            </div>
+
+            <div class="repo-action">
+              <a class="repo-link-btn" href="https://github.com/korokorokun2006-web/thirdworld.js" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                <span id="repoBtn3D">ソースコードを見る</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Repo 3: fourworld.js -->
+        <article class="repo-card" data-dim="4d">
+          <div class="repo-inner">
+            <div>
+              <div class="repo-top">
+                <div class="repo-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                  </svg>
+                </div>
+                <span class="branch-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <circle cx="6" cy="18" r="3" />
+                    <path d="M6 9v6M18 9a9 9 0 0 1-9 9" />
+                  </svg>
+                  <span>main</span>
+                </span>
+              </div>
+
+              <h3 class="repo-path">korokorokun2006-web/<span class="accent-repo">fourworld.js</span></h3>
+              <p class="repo-desc" id="repoDesc4D">
+                4次元座標変換・W軸位相シフト・4Dソナー・Mixolydian [5/4] 変拍子サウンド機構を実装した4Dリポジトリです。
+              </p>
+
+              <div class="tech-badges">
+                <span class="tech-badge">4D Projection</span>
+                <span class="tech-badge">W-Axis Phase</span>
+                <span class="tech-badge">Mixolydian [5/4]</span>
+              </div>
+            </div>
+
+            <div class="repo-action">
+              <a class="repo-link-btn" href="https://github.com/korokorokun2006-web/fourworld.js" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                <span id="repoBtn4D">ソースコードを見る</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="site-footer">
+      <div class="footer-top">
+        <div>
+          <div class="credit-role" id="creditRole">個人開発クレジット</div>
+          <div class="credit-id">korokorokun2006-web</div>
+        </div>
+
+        <a class="footer-gh-link" href="https://github.com/korokorokun2006-web" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span id="footerGhLabel">GitHubプロフィール</span>
+        </a>
+      </div>
+
+      <p class="safety-note" id="safetyNote">
+        本サイトは個人クリエイターによる完全無料・オープンソースのブラウザゲーム作品集であり、ログイン不要・個人情報収集なし・課金要素は一切ありません。安心してそのままお楽しみください。
+      </p>
+
+      <p class="footer-copy" id="footerCopy">
+        © korokorokun2006-web // DIMENSION SERIES (secondworld.js · thirdworld.js · fourworld.js)
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      /* =====================================================================
+         4言語（JP / EN / KR / ZH）辞書・自動判定・永続化
+      ===================================================================== */
+      const LANG_STORAGE_KEY = "dimension_series_v3_lang";
+
+      const I18N = {
+        ja: {
+          htmlLang: "ja",
+          pageTitle: "DIMENSION SERIES // 2D·3D·4D 次元ポータル",
+          pageDesc: "個人開発の2D・3D・4Dブラウザゲームシリーズ（STORM DIGGER ∞ / HYPER SHATTER 4WD / PHASE INFILTRATOR 4D）とGitHubリポジトリを統合したWebGL＆Web Audioポータルサイト。",
+          headerEyebrow: "量子サイバネティクス // 2D·3D·4D 次元ポータル",
+          headerSubtitle: "個人開発2D・3D・4Dブラウザゲーム＆オープンソース・リポジトリ",
+          deckLabel: "ワンボタン次元切替＆リアルタイム音響",
+          audioToggleLabel: "BGM 起動 / 停止",
+          btnDim2D: "2D",
+          btnDim3D: "3D",
+          btnDim4D: "4D",
+          btnDimCycle: "CYCLE ↻",
+          heroBadge1: "2D → 3D → 4D 次元進化",
+          heroBadge2: "GLSL＆Web Audio即時生成",
+          heroBadge3: "オープンソース公開",
+          heroHeading: "電磁の2Dから剛体破砕の3D、そして位相シフトする4D超空間へ。",
+          heroLead: "ボタンを押すだけで次元ごとのシェーダー色調・カード発光・自動生成BGMが変化します。ブラウザで即座に遊べる3作品と、各エンジンのGitHubリポジトリをご覧ください。",
+          envNote: "推奨環境：PC・タブレット・スマホの最新ブラウザ（Chrome / Edge / Firefox / Safari）・WebGL/Web Audio対応推奨",
+          gamesSectionLabel: "次元拡張ブラウザゲーム",
+          gamesSectionSub: "2D → 3D → 4D の順に展開する全3タイトル",
+          dimPill2D: "2D 次元",
+          focusBtn2D: "2Dフォーカス",
+          genre2D: "2D環境変化・地形掘削サンドボックスアクション",
+          desc2D: "バイオームや天候・風速・水位・重力の変化に対応しながら地下を掘り進め、深部のコアを回収する2Dサンドボックスアクションです。",
+          tag2D_1: "バイオーム",
+          tag2D_2: "天候・風速・水位・重力変化",
+          tag2D_3: "自動作曲BGM",
+          tag2D_4: "コア回収ミッション",
+          playBtn2D: "PLAY",
+          cardRepoBtn2D: "GitHubリポジトリ",
+          dimPill3D: "3D 次元",
+          focusBtn3D: "3Dフォーカス",
+          genre3D: "3D物理演算・ボロノイ剛体破砕ドライブアクション",
+          desc3D: "4WDマシンの物理挙動で3D空間を疾走し、衝突点からリアルタイム破砕するボロノイ剛体と次元シフトポータルを駆け抜けるドライビングアクションです。",
+          tag3D_1: "4WD車両物理演算",
+          tag3D_2: "衝突点リアルタイム破砕",
+          tag3D_3: "次元シフトポータル",
+          tag3D_4: "140BPM Dorian自動BGM",
+          playBtn3D: "PLAY",
+          cardRepoBtn3D: "GitHubリポジトリ",
+          dimPill4D: "4D 次元",
+          focusBtn4D: "4Dフォーカス",
+          genre4D: "4次元空間ステルス・プロシージャルアクション",
+          desc4D: "第4の空間軸（W軸）の位相をシフトしてW超平面に潜伏し、4Dソナーで空間構造を探りながら警戒網を突破する4次元ステルスアクションです。",
+          tag4D_1: "W軸位相シフト",
+          tag4D_2: "4Dソナー",
+          tag4D_3: "W超平面ステルス",
+          tag4D_4: "Mixolydian [5/4] 変拍子BGM",
+          playBtn4D: "PLAY",
+          cardRepoBtn4D: "GitHubリポジトリ",
+          repoSectionLabel: "SOURCE REPOSITORIES // GITHUB",
+          repoSectionSub: "各次元エンジンのソースコード＆設計構造",
+          repoLead: "各次元タイトルを支えるコードベースをGitHubリポジトリで公開しています。2D環境変動、3Dボロノイ破砕・車両物理、4D投影・W軸位相演算などの実装を確認できます。",
+          repoDesc2D: "2D地形掘削、環境パラメータ変動（天候・風速・水位・重力）、自動作曲BGMシステムを実装した2Dゲームリポジトリです。",
+          repoBtn2D: "ソースコードを見る",
+          repoDesc3D: "3D車両物理演算、衝突点からのリアルタイムボロノイ剛体破砕、次元ポータル演出を収めた3Dリポジトリです。",
+          repoBtn3D: "ソースコードを見る",
+          repoDesc4D: "4次元座標変換・W軸位相シフト・4Dソナー・Mixolydian [5/4] 変拍子サウンド機構を実装した4Dリポジトリです。",
+          repoBtn4D: "ソースコードを見る",
+          creditRole: "個人開発クレジット",
+          footerGhLabel: "GitHubプロフィール",
+          safetyNote: "本サイトは個人クリエイターによる完全無料・オープンソースのブラウザゲーム作品集であり、ログイン不要・個人情報収集なし・課金要素は一切ありません。安心してそのままお楽しみください。",
+          footerCopy: "© korokorokun2006-web // DIMENSION SERIES (secondworld.js · thirdworld.js · fourworld.js)"
+        },
+        en: {
+          htmlLang: "en",
+          pageTitle: "DIMENSION SERIES // 2D·3D·4D Dimension Portal",
+          pageDesc: "WebGL & Web Audio portal for an indie 2D, 3D, and 4D browser game series (STORM DIGGER ∞ / HYPER SHATTER 4WD / PHASE INFILTRATOR 4D) and GitHub repositories.",
+          headerEyebrow: "QUANTUM CYBERNETICS // 2D·3D·4D DIMENSION PORTAL",
+          headerSubtitle: "Indie 2D·3D·4D Browser Games & Open-Source Repositories",
+          deckLabel: "ONE-BUTTON DIMENSION SWITCH & LIVE AUDIO",
+          audioToggleLabel: "BGM ON / OFF",
+          btnDim2D: "2D",
+          btnDim3D: "3D",
+          btnDim4D: "4D",
+          btnDimCycle: "CYCLE ↻",
+          heroBadge1: "2D → 3D → 4D EVOLUTION",
+          heroBadge2: "LIVE GLSL & WEB AUDIO",
+          heroBadge3: "OPEN SOURCE CODE",
+          heroHeading: "From Electromagnetic 2D to Voronoi 3D and Phase-Shifting 4D Hyperspace.",
+          heroLead: "Switch dimensions with one button to morph shader colors and waves, highlight the matching card, and shift the live generative BGM scale. Play all three titles or inspect their GitHub repositories.",
+          envNote: "Recommended: Modern browser on desktop, tablet, or mobile (Chrome / Edge / Firefox / Safari) with WebGL & Web Audio enabled",
+          gamesSectionLabel: "DIMENSIONAL BROWSER GAMES",
+          gamesSectionSub: "Three titles expanding across 2D → 3D → 4D",
+          dimPill2D: "2D DIMENSION",
+          focusBtn2D: "2D FOCUS",
+          genre2D: "2D Dynamic Environment & Terrain Excavation Sandbox Action",
+          desc2D: "Dig through subterranean strata while adapting to shifting biomes, weather, wind speed, water levels, and gravity to recover deep cores in a 2D sandbox action game.",
+          tag2D_1: "Biomes",
+          tag2D_2: "Weather, Wind, Water & Gravity Shifts",
+          tag2D_3: "Generative BGM",
+          tag2D_4: "Core Recovery Missions",
+          playBtn2D: "PLAY",
+          cardRepoBtn2D: "GitHub Repo",
+          dimPill3D: "3D DIMENSION",
+          focusBtn3D: "3D FOCUS",
+          genre3D: "3D Physics & Voronoi Rigid-Body Shatter Driving Action",
+          desc3D: "Tear across 3D terrain with 4WD vehicle physics, shattering Voronoi rigid bodies from impact points and warping through dimension shift portals.",
+          tag3D_1: "4WD Vehicle Physics",
+          tag3D_2: "Impact-Point Real-Time Fracture",
+          tag3D_3: "Dimension Shift Portals",
+          tag3D_4: "140BPM Dorian Generative BGM",
+          playBtn3D: "PLAY",
+          cardRepoBtn3D: "GitHub Repo",
+          dimPill4D: "4D DIMENSION",
+          focusBtn4D: "4D FOCUS",
+          genre4D: "4D Hyperspace Stealth & Procedural Action",
+          desc4D: "Shift phase along the fourth spatial axis (W-axis) to slip into W-hyperplanes, scan spatial geometry with 4D sonar, and evade patrols in four dimensions.",
+          tag4D_1: "W-Axis Phase Shift",
+          tag4D_2: "4D Sonar",
+          tag4D_3: "W-Hyperplane Stealth",
+          tag4D_4: "Mixolydian [5/4] Odd-Meter BGM",
+          playBtn4D: "PLAY",
+          cardRepoBtn4D: "GitHub Repo",
+          repoSectionLabel: "SOURCE REPOSITORIES // GITHUB",
+          repoSectionSub: "Source code & architecture of each dimensional engine",
+          repoLead: "The codebases powering each dimension are published on GitHub. Inspect 2D environmental systems, 3D Voronoi fracture and 4WD physics, and 4D projection and W-phase math.",
+          repoDesc2D: "2D game repository implementing terrain excavation, dynamic environmental parameters (weather, wind, water, gravity), and generative BGM.",
+          repoBtn2D: "View Source Code",
+          repoDesc3D: "3D repository featuring 4WD driving physics, real-time impact Voronoi rigid-body shattering, and dimension portal effects.",
+          repoBtn3D: "View Source Code",
+          repoDesc4D: "4D repository implementing 4D coordinate projection, W-axis phase shifts, 4D sonar, and Mixolydian [5/4] odd-meter audio.",
+          repoBtn4D: "View Source Code",
+          creditRole: "INDIE CREATOR CREDIT",
+          footerGhLabel: "GitHub Profile",
+          safetyNote: "This site is a completely free, open-source browser game collection by an independent creator with no login required, no personal data collection, and zero paid or microtransaction elements. Enjoy safely.",
+          footerCopy: "© korokorokun2006-web // DIMENSION SERIES (secondworld.js · thirdworld.js · fourworld.js)"
+        },
+        ko: {
+          htmlLang: "ko",
+          pageTitle: "DIMENSION SERIES // 2D·3D·4D 차원 포털",
+          pageDesc: "개인 개발 2D·3D·4D 브라우저 게임 시리즈(STORM DIGGER ∞ / HYPER SHATTER 4WD / PHASE INFILTRATOR 4D) 및 GitHub 저장소를 통합한 WebGL·Web Audio 포털입니다.",
+          headerEyebrow: "양자 사이버네틱스 // 2D·3D·4D 차원 포털",
+          headerSubtitle: "개인 개발 2D·3D·4D 브라우저 게임 및 오픈소스 저장소",
+          deckLabel: "원버튼 차원 전환 및 실시간 사운드",
+          audioToggleLabel: "BGM 시작 / 정지",
+          btnDim2D: "2D",
+          btnDim3D: "3D",
+          btnDim4D: "4D",
+          btnDimCycle: "CYCLE ↻",
+          heroBadge1: "2D → 3D → 4D 차원 진화",
+          heroBadge2: "GLSL & WEB AUDIO 실시간 생성",
+          heroBadge3: "오픈소스 공개",
+          heroHeading: "전자기 2D에서 보로노이 3D, 그리고 위상 시프트 4D 초공간으로.",
+          heroLead: "버튼을 누르면 차원별 셰이더 색조·파형, 카드 네온 강조, 자동 생성 BGM 스케일이 즉시 전환됩니다. 3개 게임 플레이와 GitHub 저장소를 확인해 보세요.",
+          envNote: "권장 환경: PC·태블릿·모바일 최신 브라우저(Chrome / Edge / Firefox / Safari) 및 WebGL·Web Audio 환경 권장",
+          gamesSectionLabel: "차원 확장 브라우저 게임",
+          gamesSectionSub: "2D → 3D → 4D 순으로 확장되는 3개 작품",
+          dimPill2D: "2D 차원",
+          focusBtn2D: "2D 포커스",
+          genre2D: "2D 환경 변화·지형 굴착 샌드박스 액션",
+          desc2D: "바이옴과 날씨·풍속·수위·중력의 변화에 대응하며 지하를 파고들어 심부의 코어를 회수하는 2D 샌드박스 액션 게임입니다.",
+          tag2D_1: "바이옴",
+          tag2D_2: "날씨·풍속·수위·중력 변화",
+          tag2D_3: "자동 작곡 BGM",
+          tag2D_4: "코어 회수 미션",
+          playBtn2D: "PLAY",
+          cardRepoBtn2D: "GitHub 저장소",
+          dimPill3D: "3D 차원",
+          focusBtn3D: "3D 포커스",
+          genre3D: "3D 물리 연산·보로노이 강체 파괴 드라이브 액션",
+          desc3D: "4WD 차량의 주행 물리로 3D 필드를 질주하며 충돌 지점에서 실시간으로 파괴되는 보로노이 강체와 차원 시프트 포털을 돌파하는 드라이빙 액션입니다.",
+          tag3D_1: "4WD 차량 물리 연산",
+          tag3D_2: "충돌 지점 실시간 파괴",
+          tag3D_3: "차원 시프트 포털",
+          tag3D_4: "140BPM Dorian 자동 BGM",
+          playBtn3D: "PLAY",
+          cardRepoBtn3D: "GitHub 저장소",
+          dimPill4D: "4D 차원",
+          focusBtn4D: "4D 포커스",
+          genre4D: "4차원 공간 잠입·프로시저럴 액션",
+          desc4D: "제4의 공간 축(W축) 위상을 시프트해 W초평면에 숨어들고 4D 소나로 공간 구조를 탐지하며 경계망을 돌파하는 4차원 잠입 액션입니다.",
+          tag4D_1: "W축 위상 시프트",
+          tag4D_2: "4D 소나",
+          tag4D_3: "W초평면 잠입",
+          tag4D_4: "Mixolydian [5/4] 변박자 BGM",
+          playBtn4D: "PLAY",
+          cardRepoBtn4D: "GitHub 저장소",
+          repoSectionLabel: "SOURCE REPOSITORIES // GITHUB",
+          repoSectionSub: "각 차원 엔진의 소스 코드 및 설계 구조",
+          repoLead: "각 차원을 구현한 코드베이스를 GitHub 저장소에 공개하고 있습니다. 2D 환경 시스템, 3D 보로노이 파괴 및 4WD 물리, 4D 투영 및 W축 위상 연산 구조를 확인할 수 있습니다.",
+          repoDesc2D: "2D 지형 굴착, 환경 파라미터 변화(날씨·풍속·수위·중력), 자동 작곡 BGM 시스템을 구현한 2D 게임 저장소입니다.",
+          repoBtn2D: "소스 코드 보기",
+          repoDesc3D: "3D 차량 물리 연산, 충돌 지점 실시간 보로노이 강체 파괴, 차원 포털 연출을 담은 3D 저장소입니다.",
+          repoBtn3D: "소스 코드 보기",
+          repoDesc4D: "4차원 좌표 변환·W축 위상 시프트·4D 소나·Mixolydian [5/4] 변박자 사운드 구조를 구현한 4D 저장소입니다.",
+          repoBtn4D: "소스 코드 보기",
+          creditRole: "개인 개발 크레딧",
+          footerGhLabel: "GitHub 프로필",
+          safetyNote: "본 사이트는 개인 크리에이터가 제작한 완전 무료·오픈소스 브라우저 게임 컬렉션이며, 로그인 불필요·개인정보 수집 없음·과금 요소가 전혀 없습니다. 안심하고 즐겨 주세요.",
+          footerCopy: "© korokorokun2006-web // DIMENSION SERIES (secondworld.js · thirdworld.js · fourworld.js)"
+        },
+        zh: {
+          htmlLang: "zh-CN",
+          pageTitle: "DIMENSION SERIES // 2D·3D·4D 维度门户",
+          pageDesc: "汇集个人开发的2D、3D、4D浏览器游戏系列（STORM DIGGER ∞ / HYPER SHATTER 4WD / PHASE INFILTRATOR 4D）与 GitHub 仓库的 WebGL 与 Web Audio 门户。",
+          headerEyebrow: "量子赛博格 // 2D·3D·4D 维度门户",
+          headerSubtitle: "个人开发2D·3D·4D浏览器游戏与开源代码仓库",
+          deckLabel: "一键维度切换与实时合成音效",
+          audioToggleLabel: "BGM 开启 / 关闭",
+          btnDim2D: "2D",
+          btnDim3D: "3D",
+          btnDim4D: "4D",
+          btnDimCycle: "CYCLE ↻",
+          heroBadge1: "2D → 3D → 4D 维度跃迁",
+          heroBadge2: "GLSL 与 WEB AUDIO 实时生成",
+          heroBadge3: "开源代码公开",
+          heroHeading: "从电磁2D到沃罗诺伊3D，再到相位偏移的4D超空间。",
+          heroLead: "轻按按钮即可切换着色器色调与波纹、高亮对应维度卡片并变换实时生成的 BGM 调式。立即畅玩三款作品或前往 GitHub 查看源码。",
+          envNote: "推荐环境：电脑、平板或手机的最新浏览器（Chrome / Edge / Firefox / Safari），建议开启 WebGL 与 Web Audio",
+          gamesSectionLabel: "维度跃迁浏览器游戏",
+          gamesSectionSub: "按 2D → 3D → 4D 逐步拓展的3款作品",
+          dimPill2D: "2D 维度",
+          focusBtn2D: "2D 聚焦",
+          genre2D: "2D环境变化·地形挖掘沙盒动作",
+          desc2D: "在不断变化的生态群系以及天气、风速、水位与重力环境中向地底掘进，回收深层核心的2D沙盒动作游戏。",
+          tag2D_1: "生态群系",
+          tag2D_2: "天气·风速·水位·重力变化",
+          tag2D_3: "自动作曲 BGM",
+          tag2D_4: "核心回收任务",
+          playBtn2D: "PLAY",
+          cardRepoBtn2D: "GitHub 仓库",
+          dimPill3D: "3D 维度",
+          focusBtn3D: "3D 聚焦",
+          genre3D: "3D物理模拟·沃罗诺伊刚体破碎驾驶动作",
+          desc3D: "驾驶4WD载具驰骋于3D地形，撞击沃罗诺伊刚体触发碰撞点实时破碎，并穿越维度跃迁传送门的驾驶动作游戏。",
+          tag3D_1: "4WD车辆物理模拟",
+          tag3D_2: "碰撞点实时破碎",
+          tag3D_3: "维度跃迁传送门",
+          tag3D_4: "140BPM Dorian 自动 BGM",
+          playBtn3D: "PLAY",
+          cardRepoBtn3D: "GitHub 仓库",
+          dimPill4D: "4D 维度",
+          focusBtn4D: "4D 聚焦",
+          genre4D: "4维空间潜行·程序化动作",
+          desc4D: "通过第4空间轴（W轴）相位偏移隐入W超平面，借助4D声纳探查空间结构并突破警戒防线的四维潜行动作游戏。",
+          tag4D_1: "W轴相位偏移",
+          tag4D_2: "4D声纳",
+          tag4D_3: "W超平面潜行",
+          tag4D_4: "Mixolydian [5/4] 变拍子 BGM",
+          playBtn4D: "PLAY",
+          cardRepoBtn4D: "GitHub 仓库",
+          repoSectionLabel: "SOURCE REPOSITORIES // GITHUB",
+          repoSectionSub: "各维度引擎的源代码与架构",
+          repoLead: "支撑各维度的代码库均已在 GitHub 公开，可查阅2D环境系统、3D沃罗诺伊破碎与4WD物理，以及4D投影与W轴相位计算等实现。",
+          repoDesc2D: "实现2D地形挖掘、动态环境参数（天气、风速、水位、重力）与自动作曲BGM系统的2D游戏仓库。",
+          repoBtn2D: "查看源代码",
+          repoDesc3D: "包含3D车辆物理模拟、碰撞点实时沃罗诺伊刚体破碎与维度传送门效果的3D仓库。",
+          repoBtn3D: "查看源代码",
+          repoDesc4D: "实现四维坐标投影、W轴相位偏移、4D声纳与 Mixolydian [5/4] 变拍子音频机制的4D仓库。",
+          repoBtn4D: "查看源代码",
+          creditRole: "个人开发署名",
+          footerGhLabel: "GitHub 主页",
+          safetyNote: "本网站是由个人创作者制作的完全免费、开源浏览器游戏作品集，无需登录、不收集任何个人信息、无任何付费或内购项目，请安心畅玩。",
+          footerCopy: "© korokorokun2006-web // DIMENSION SERIES (secondworld.js · thirdworld.js · fourworld.js)"
+        }
+      };
+
+      const langButtons = document.querySelectorAll(".lang-btn");
+
+      function detectLang() {
+        try {
+          const saved = localStorage.getItem(LANG_STORAGE_KEY);
+          if (saved && I18N[saved]) return saved;
+        } catch (e) {}
+
+        const nav = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+        if (nav.startsWith("ja")) return "ja";
+        if (nav.startsWith("ko")) return "ko";
+        if (nav.startsWith("zh")) return "zh";
+        return "en";
+      }
+
+      function applyLang(lang) {
+        const dict = I18N[lang] || I18N.en;
+        document.documentElement.lang = dict.htmlLang;
+        document.title = dict.pageTitle;
+
+        const metaDesc = document.getElementById("pageDesc");
+        if (metaDesc) metaDesc.setAttribute("content", dict.pageDesc);
+
+        Object.keys(dict).forEach((key) => {
+          if (key === "htmlLang" || key === "pageTitle" || key === "pageDesc") return;
+          const el = document.getElementById(key);
+          if (el) el.textContent = dict[key];
+        });
+
+        langButtons.forEach((btn) => {
+          const isActive = btn.getAttribute("data-lang") === lang;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, lang);
+        } catch (e) {}
+      }
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          ensureAudioContext(true);
+          playQuantumSe("ui");
+          applyLang(btn.getAttribute("data-lang"));
+        });
+      });
+
+      applyLang(detectLang());
+
+      /* =====================================================================
+         パフォーマンス＆可視性制御（DPR上限2倍・画面外停止・非表示タブ停止）
+      ===================================================================== */
+      let isTabVisible = !document.hidden;
+      const miniCanvasVisible = new Map();
+
+      document.addEventListener("visibilitychange", () => {
+        isTabVisible = !document.hidden;
+        if (!isTabVisible && audioCtx && audioCtx.state === "running") {
+          audioCtx.suspend().catch(() => {});
+        } else if (isTabVisible && audioCtx && bgmEnabled && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      });
+
+      function cappedDpr() {
+        return Math.min(window.devicePixelRatio || 1, 2);
+      }
+
+      function prep2DCanvas(canvas, w, h) {
+        const dpr = cappedDpr();
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      /* =====================================================================
+         Web Audio API リアルタイム生成BGM・量子SE・波形アナライザー
+      ===================================================================== */
+      const DIM_PRESETS = {
+        "2d": {
+          dimNum: 0,
+          readout: "ACTIVE: 2D // EMERALD CYAN · LYDIAN SPACE",
+          accent: "#00ffcc",
+          accentB: "#00d4ff",
+          glow: "rgba(0, 255, 204, 0.46)",
+          shaderColorA: [0.0, 1.0, 0.8],
+          shaderColorB: [0.0, 0.72, 1.0],
+          waveSpeed: 6.5,
+          bpm: 112,
+          waveType: "triangle",
+          filterFreq: 1150,
+          notes: [220.0, 277.18, 329.63, 415.30, 493.88, 659.25]
+        },
+        "3d": {
+          dimNum: 1,
+          readout: "ACTIVE: 3D // NEON MAGENTA-ORANGE · DORIAN 140BPM",
+          accent: "#ff0055",
+          accentB: "#ff9900",
+          glow: "rgba(255, 0, 85, 0.46)",
+          shaderColorA: [1.0, 0.0, 0.33],
+          shaderColorB: [1.0, 0.6, 0.0],
+          waveSpeed: 11.5,
+          bpm: 140,
+          waveType: "sawtooth",
+          filterFreq: 1680,
+          notes: [146.83, 164.81, 174.61, 220.0, 246.94, 293.66, 329.63]
+        },
+        "4d": {
+          dimNum: 2,
+          readout: "ACTIVE: 4D // QUANTUM VIOLET-BLUE · MIXOLYDIAN [5/4]",
+          accent: "#b829ff",
+          accentB: "#00d4ff",
+          glow: "rgba(184, 41, 255, 0.5)",
+          shaderColorA: [0.72, 0.16, 1.0],
+          shaderColorB: [0.0, 0.83, 1.0],
+          waveSpeed: 15.0,
+          bpm: 125,
+          waveType: "sine",
+          filterFreq: 2100,
+          notes: [196.0, 220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0]
+        }
+      };
+
+      const DIM_ORDER = ["2d", "3d", "4d"];
+      let currentDim = "2d";
+      let audioCtx = null;
+      let masterGain = null;
+      let filterNode = null;
+      let delayNode = null;
+      let analyserNode = null;
+      let freqData = null;
+      let bgmTimerId = null;
+      let bgmEnabled = false;
+      let stepIndex = 0;
+
+      const deckReadoutEl = document.getElementById("deckReadout");
+      const audioToggleBtn = document.getElementById("audioToggleBtn");
+      const dimSwitchBtns = document.querySelectorAll("[data-dim-target]");
+      const focusBtns = document.querySelectorAll("[data-select-dim]");
+      const dimCards = document.querySelectorAll(".dim-card");
+
+      function ensureAudioContext(startBgmIfOff) {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.16;
+
+          filterNode = audioCtx.createBiquadFilter();
+          filterNode.type = "lowpass";
+          filterNode.frequency.value = DIM_PRESETS[currentDim].filterFreq;
+          filterNode.Q.value = 3.2;
+
+          delayNode = audioCtx.createDelay(1.0);
+          delayNode.delayTime.value = 0.24;
+
+          const feedback = audioCtx.createGain();
+          feedback.gain.value = 0.28;
+
+          analyserNode = audioCtx.createAnalyser();
+          analyserNode.fftSize = 128;
+          freqData = new Uint8Array(analyserNode.frequencyBinCount);
+
+          filterNode.connect(masterGain);
+          filterNode.connect(delayNode);
+          delayNode.connect(feedback);
+          feedback.connect(delayNode);
+          delayNode.connect(masterGain);
+
+          masterGain.connect(analyserNode);
+          analyserNode.connect(audioCtx.destination);
+        }
+
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+
+        if (startBgmIfOff && !bgmEnabled) {
+          startBgmLoop();
+        }
+        return audioCtx;
+      }
+
+      function playQuantumSe(mode) {
+        const ctx = ensureAudioContext(false);
+        if (!ctx || !filterNode) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+
+        if (mode === "dim") {
+          const baseFreq = currentDim === "2d" ? 360 : currentDim === "3d" ? 480 : 620;
+          osc.type = currentDim === "3d" ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.14);
+          env.gain.setValueAtTime(0.001, now);
+          env.gain.linearRampToValueAtTime(0.18, now + 0.02);
+          env.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(env);
+          env.connect(filterNode);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(740, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.07);
+          env.gain.setValueAtTime(0.001, now);
+          env.gain.linearRampToValueAtTime(0.12, now + 0.01);
+          env.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(env);
+          env.connect(filterNode);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      }
+
+      function triggerSynthNote() {
+        if (!audioCtx || !bgmEnabled || !filterNode || audioCtx.state !== "running") return;
+        const preset = DIM_PRESETS[currentDim];
+        const now = audioCtx.currentTime;
+        const notes = preset.notes;
+        const noteFreq = notes[stepIndex % notes.length] * (stepIndex % 8 === 0 ? 0.5 : 1.0);
+
+        // 4Dは [5/4] 変拍子アクセント、3Dは140BPMパルス、2Dは浮遊アルペジオ
+        const isAccent = currentDim === "4d" ? (stepIndex % 5 === 0) : (stepIndex % 4 === 0);
+        const dur = isAccent ? 0.26 : 0.15;
+
+        const osc = audioCtx.createOscillator();
+        const subOsc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+
+        osc.type = preset.waveType;
+        osc.frequency.setValueAtTime(noteFreq, now);
+
+        subOsc.type = "sine";
+        subOsc.frequency.setValueAtTime(noteFreq * (currentDim === "4d" ? 1.5 : 0.5), now);
+
+        const peak = isAccent ? 0.16 : 0.095;
+        env.gain.setValueAtTime(0.0008, now);
+        env.gain.linearRampToValueAtTime(peak, now + 0.018);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        osc.connect(env);
+        subOsc.connect(env);
+        env.connect(filterNode);
+
+        osc.start(now);
+        subOsc.start(now);
+        osc.stop(now + dur + 0.02);
+        subOsc.stop(now + dur + 0.02);
+
+        stepIndex += 1;
+      }
+
+      function restartBgmInterval() {
+        if (bgmTimerId !== null) {
+          clearInterval(bgmTimerId);
+          bgmTimerId = null;
+        }
+        if (!bgmEnabled) return;
+        const preset = DIM_PRESETS[currentDim];
+        // 8分音符間隔
+        const stepMs = Math.max(95, Math.round((60 / preset.bpm) * 500));
+        triggerSynthNote();
+        bgmTimerId = setInterval(triggerSynthNote, stepMs);
+      }
+
+      function startBgmLoop() {
+        bgmEnabled = true;
+        audioToggleBtn.classList.add("is-playing");
+        audioToggleBtn.setAttribute("aria-pressed", "true");
+        if (filterNode && audioCtx) {
+          filterNode.frequency.setTargetAtTime(DIM_PRESETS[currentDim].filterFreq, audioCtx.currentTime, 0.08);
+        }
+        restartBgmInterval();
+      }
+
+      function stopBgmLoop() {
+        bgmEnabled = false;
+        audioToggleBtn.classList.remove("is-playing");
+        audioToggleBtn.setAttribute("aria-pressed", "false");
+        if (bgmTimerId !== null) {
+          clearInterval(bgmTimerId);
+          bgmTimerId = null;
+        }
+      }
+
+      audioToggleBtn.addEventListener("click", () => {
+        ensureAudioContext(false);
+        if (bgmEnabled) {
+          stopBgmLoop();
+        } else {
+          startBgmLoop();
+          playQuantumSe("ui");
+        }
+      });
+
+      /* =====================================================================
+         ワンボタン次元切替（CSS変数・カードネオン強調・シェーダー・BGM連動）
+      ===================================================================== */
+      let shaderDimMix = 0.0;
+      let shaderDimGoal = 0.0;
+
+      function selectDimension(dimKey, fromUserAction) {
+        const targetDim = DIM_PRESETS[dimKey] ? dimKey : "2d";
+        currentDim = targetDim;
+        const preset = DIM_PRESETS[targetDim];
+
+        document.documentElement.style.setProperty("--active-accent", preset.accent);
+        document.documentElement.style.setProperty("--active-accent-b", preset.accentB);
+        document.documentElement.style.setProperty("--active-glow", preset.glow);
+
+        if (deckReadoutEl) {
+          deckReadoutEl.textContent = preset.readout;
+        }
+
+        dimSwitchBtns.forEach((btn) => {
+          const t = btn.getAttribute("data-dim-target");
+          if (t !== "cycle") {
+            const active = t === targetDim;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", String(active));
+          }
+        });
+
+        dimCards.forEach((card) => {
+          card.classList.toggle("is-selected", card.getAttribute("data-dim") === targetDim);
+        });
+
+        shaderDimGoal = preset.dimNum;
+
+        if (fromUserAction) {
+          ensureAudioContext(true);
+          playQuantumSe("dim");
+          if (filterNode && audioCtx) {
+            filterNode.frequency.setTargetAtTime(preset.filterFreq, audioCtx.currentTime, 0.08);
+          }
+          if (bgmEnabled) {
+            restartBgmInterval();
+          }
+        }
+      }
+
+      dimSwitchBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-dim-target");
+          if (target === "cycle") {
+            const idx = DIM_ORDER.indexOf(currentDim);
+            const nextDim = DIM_ORDER[(idx + 1) % DIM_ORDER.length];
+            selectDimension(nextDim, true);
+          } else {
+            selectDimension(target, true);
+          }
+        });
+      });
+
+      focusBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const d = btn.getAttribute("data-select-dim");
+          selectDimension(d, true);
+        });
+      });
+
+      selectDimension("2d", false);
+
+      /* =====================================================================
+         全画面 WebGL フラグメントシェーダー背景（2D Canvasフォールバック付）
+      ===================================================================== */
+      const bgCanvas = document.getElementById("bgShaderCanvas");
+      const pointerGoal = { x: 0, y: 0 };
+      const pointerSmooth = { x: 0, y: 0 };
+      let scrollOffset = 0;
+
+      window.addEventListener("pointermove", (e) => {
+        pointerGoal.x = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        pointerGoal.y = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener("scroll", () => {
+        scrollOffset = window.scrollY || window.pageYOffset || 0;
+      }, { passive: true });
+
+      const VS_SRC = `
+        attribute vec2 aPos;
+        void main() {
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const FS_SRC = `
+        precision mediump float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform vec2 uPointer;
+        uniform float uScroll;
+        uniform float uDimMix;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.23);
+          return fract(p.x * p.y);
+        }
+
+        vec3 dimPrimary(float m) {
+          vec3 c2d = vec3(0.0, 1.0, 0.8);
+          vec3 c3d = vec3(1.0, 0.0, 0.33);
+          vec3 c4d = vec3(0.72, 0.16, 1.0);
+          if (m < 1.0) return mix(c2d, c3d, clamp(m, 0.0, 1.0));
+          return mix(c3d, c4d, clamp(m - 1.0, 0.0, 1.0));
+        }
+
+        vec3 dimSecondary(float m) {
+          vec3 s2d = vec3(0.0, 0.78, 1.0);
+          vec3 s3d = vec3(1.0, 0.6, 0.0);
+          vec3 s4d = vec3(0.0, 0.83, 1.0);
+          if (m < 1.0) return mix(s2d, s3d, clamp(m, 0.0, 1.0));
+          return mix(s3d, s4d, clamp(m - 1.0, 0.0, 1.0));
+        }
+
+        void main() {
+          vec2 uv = (gl_FragCoord.xy - 0.5 * uRes.xy) / min(uRes.x, uRes.y);
+          vec2 p = uv + uPointer * 0.15;
+          p.y += uScroll * 0.0005;
+
+          float t = uTime * (0.35 + uDimMix * 0.12);
+          float r = length(p);
+          float waveFreq = 7.0 + uDimMix * 3.5;
+          float ring = 0.042 / (abs(sin(r * waveFreq - t * 2.4)) + 0.11) * exp(-r * 1.25);
+
+          vec2 gUv = fract(p * (4.0 + uDimMix * 1.5)) - 0.5;
+          float grid = max(smoothstep(0.486, 0.5, abs(gUv.x)), smoothstep(0.486, 0.5, abs(gUv.y))) * 0.14 * exp(-r * 0.7);
+
+          vec2 starGrid = floor(p * 36.0);
+          float rnd = hash21(starGrid);
+          float star = step(0.986, rnd) * smoothstep(0.14, 0.0, length(fract(p * 36.0) - 0.5)) * (0.65 + 0.35 * sin(t * 4.2 + rnd * 60.0));
+
+          vec3 colA = dimPrimary(uDimMix);
+          vec3 colB = dimSecondary(uDimMix);
+
+          vec3 col = vec3(0.006, 0.012, 0.032);
+          col += mix(colA, colB, 0.5 + 0.5 * sin(t + p.x * 2.5)) * ring * 0.65;
+          col += colB * grid;
+          col += vec3(0.88, 0.96, 1.0) * star;
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      let gl = bgCanvas.getContext("webgl", { antialias: false, alpha: false });
+      let glProg = null;
+      let glLocs = null;
+      let fallback2D = null;
+
+      function setupShader() {
+        if (!gl) return false;
+        const vs = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(vs, VS_SRC);
+        gl.compileShader(vs);
+
+        const fs = gl.createShader(gl.FRAGMENT_SHADER);
+        gl.shaderSource(fs, FS_SRC);
+        gl.compileShader(fs);
+
+        if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) return false;
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+        const loc = gl.getAttribLocation(prog, "aPos");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        gl.useProgram(prog);
+        glProg = prog;
+        glLocs = {
+          uRes: gl.getUniformLocation(prog, "uRes"),
+          uTime: gl.getUniformLocation(prog, "uTime"),
+          uPointer: gl.getUniformLocation(prog, "uPointer"),
+          uScroll: gl.getUniformLocation(prog, "uScroll"),
+          uDimMix: gl.getUniformLocation(prog, "uDimMix")
+        };
+        return true;
+      }
+
+      const hasWebGL = setupShader();
+
+      function resizeBgCanvas() {
+        const dpr = cappedDpr();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (hasWebGL && gl) {
+          bgCanvas.width = Math.max(1, Math.floor(w * dpr));
+          bgCanvas.height = Math.max(1, Math.floor(h * dpr));
+          gl.viewport(0, 0, bgCanvas.width, bgCanvas.height);
+        } else {
+          fallback2D = prep2DCanvas(bgCanvas, w, h).ctx;
+        }
+      }
+
+      resizeBgCanvas();
+      window.addEventListener("resize", resizeBgCanvas, { passive: true });
+
+      function renderBgShader(nowSec) {
+        pointerSmooth.x += (pointerGoal.x - pointerSmooth.x) * 0.065;
+        pointerSmooth.y += (pointerGoal.y - pointerSmooth.y) * 0.065;
+        shaderDimMix += (shaderDimGoal - shaderDimMix) * 0.08;
+
+        if (hasWebGL && gl && glProg) {
+          gl.useProgram(glProg);
+          gl.uniform2f(glLocs.uRes, bgCanvas.width, bgCanvas.height);
+          gl.uniform1f(glLocs.uTime, nowSec);
+          gl.uniform2f(glLocs.uPointer, pointerSmooth.x, pointerSmooth.y);
+          gl.uniform1f(glLocs.uScroll, scrollOffset);
+          gl.uniform1f(glLocs.uDimMix, shaderDimMix);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        } else if (fallback2D) {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          fallback2D.fillStyle = "#02040a";
+          fallback2D.fillRect(0, 0, w, h);
+          fallback2D.strokeStyle = DIM_PRESETS[currentDim].accent;
+          fallback2D.globalAlpha = 0.16;
+          fallback2D.lineWidth = 1;
+          const step = 64;
+          const ox = ((pointerSmooth.x * 24) % step + step) % step;
+          const oy = ((pointerSmooth.y * 18 - scrollOffset * 0.1) % step + step) % step;
+          fallback2D.beginPath();
+          for (let x = ox - step; x < w + step; x += step) {
+            fallback2D.moveTo(x, 0);
+            fallback2D.lineTo(x, h);
+          }
+          for (let y = oy - step; y < h + step; y += step) {
+            fallback2D.moveTo(0, y);
+            fallback2D.lineTo(w, y);
+          }
+          fallback2D.stroke();
+          fallback2D.globalAlpha = 1;
+        }
+      }
+
+      /* =====================================================================
+         リアルタイム波形オーディオビジュアライザー（#waveCanvas）
+      ===================================================================== */
+      const waveCanvas = document.getElementById("waveCanvas");
+
+      function renderWaveVisualizer(nowMs) {
+        const rect = waveCanvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const { ctx, w, h } = prep2DCanvas(waveCanvas, rect.width, rect.height);
+        ctx.clearRect(0, 0, w, h);
+
+        const preset = DIM_PRESETS[currentDim];
+        let energy = 0.25;
+        if (analyserNode && freqData && bgmEnabled && audioCtx && audioCtx.state === "running") {
+          analyserNode.getByteFrequencyData(freqData);
+          let sum = 0;
+          const len = Math.min(24, freqData.length);
+          for (let i = 0; i < len; i++) sum += freqData[i];
+          energy = Math.min(1.0, Math.max(0.18, sum / (len * 180)));
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const midY = h * 0.5;
+        const amp = (h * 0.34) * energy;
+
+        ctx.strokeStyle = preset.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 5) {
+          const nx = x / Math.max(1, w);
+          const y =
+            midY +
+            Math.sin(nx * preset.waveSpeed * Math.PI + nowMs * 0.006) * amp +
+            Math.cos(nx * (preset.waveSpeed * 1.7) * Math.PI - nowMs * 0.004) * amp * 0.45;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         各次元カード専用ミニCanvas（加算合成 lighter）
+      ===================================================================== */
+      const miniCanvases = Array.from(document.querySelectorAll(".mini-canvas"));
+      const miniObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          miniCanvasVisible.set(entry.target, entry.isIntersecting);
+        });
+      }, { threshold: 0.05 });
+
+      miniCanvases.forEach((cv) => {
+        miniCanvasVisible.set(cv, true);
+        miniObserver.observe(cv);
+      });
+
+      // --- 2Dカード：電磁レーダー・パルス ---
+      const c2d = document.getElementById("canvas2D");
+      const radarBlips = [
+        { angle: 0.6, dist: 0.45 },
+        { angle: 2.3, dist: 0.68 },
+        { angle: 4.2, dist: 0.35 }
+      ];
+
+      function render2DMini(nowMs) {
+        const rect = c2d.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const { ctx, w, h } = prep2DCanvas(c2d, rect.width, rect.height);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const cx = w * 0.5;
+        const cy = h * 0.56;
+        const maxR = Math.min(w, h) * 0.42;
+
+        // 同心レーダーリング
+        for (let i = 1; i <= 3; i++) {
+          ctx.strokeStyle = `rgba(0, 255, 204, ${0.14 * i})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, (maxR / 3) * i, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // スイープビーム
+        const sweep = (nowMs * 0.0022) % (Math.PI * 2);
+        ctx.strokeStyle = "rgba(0, 255, 204, 0.85)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(sweep) * maxR, cy + Math.sin(sweep) * maxR);
+        ctx.stroke();
+
+        // レーダー検知パルス＆ブリップ
+        radarBlips.forEach((b, idx) => {
+          const bx = cx + Math.cos(b.angle + nowMs * 0.0004) * maxR * b.dist;
+          const by = cy + Math.sin(b.angle + nowMs * 0.0004) * maxR * b.dist;
+          const pulse = ((nowMs * 0.0014 + idx * 0.35) % 1);
+
+          ctx.strokeStyle = `rgba(0, 255, 204, ${(1 - pulse) * 0.65})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(bx, by, 3 + pulse * 14, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "#00ffcc";
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      // --- 3Dカード：ネオングリッドトンネル＆ボロノイ破砕多面体 ---
+      const c3d = document.getElementById("canvas3D");
+      const voronoiShards = Array.from({ length: 12 }, (_, i) => ({
+        ang: (i / 12) * Math.PI * 2,
+        rad: 12 + (i % 3) * 7,
+        sz: 6 + (i % 4) * 2.5,
+        spin: i % 2 === 0 ? 1 : -1
+      }));
+
+      function render3DMini(nowMs) {
+        const rect = c3d.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const { ctx, w, h } = prep2DCanvas(c3d, rect.width, rect.height);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const cx = w * 0.5;
+        const cy = h * 0.56;
+
+        // ネオングリッドトンネル
+        const shift = (nowMs * 0.00075) % 1;
+        for (let rIdx = 0; rIdx < 5; rIdx++) {
+          const t = (rIdx + shift) / 5;
+          const boxW = (28 + t * w * 0.92);
+          const boxH = (18 + t * h * 0.78);
+          ctx.strokeStyle = rIdx % 2 === 0 ? `rgba(255, 0, 85, ${0.16 + t * 0.35})` : `rgba(255, 153, 0, ${0.16 + t * 0.35})`;
+          ctx.lineWidth = 1.1;
+          ctx.strokeRect(cx - boxW * 0.5, cy - boxH * 0.5, boxW, boxH);
+        }
+
+        // ボロノイ破砕フラグメント
+        const fracture = 0.5 + 0.5 * Math.sin(nowMs * 0.0028);
+        voronoiShards.forEach((sh, idx) => {
+          const dist = sh.rad + fracture * 18;
+          const x = cx + Math.cos(sh.ang + nowMs * 0.0013) * dist;
+          const y = cy + Math.sin(sh.ang + nowMs * 0.0013) * dist * 0.72;
+          const rot = nowMs * 0.003 * sh.spin + idx;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.strokeStyle = idx % 2 === 0 ? "#ff0055" : "#ff9900";
+          ctx.fillStyle = idx % 2 === 0 ? "rgba(255, 0, 85, 0.22)" : "rgba(255, 153, 0, 0.22)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(0, -sh.sz);
+          ctx.lineTo(sh.sz * 0.95, sh.sz * 0.45);
+          ctx.lineTo(-sh.sz * 0.85, sh.sz * 0.75);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // --- 4Dカード：6面回転テッセラクト投影 ---
+      const c4d = document.getElementById("canvas4D");
+      const tessVerts = [];
+      for (let mask = 0; mask < 16; mask++) {
+        tessVerts.push([
+          (mask & 1) ? 1 : -1,
+          (mask & 2) ? 1 : -1,
+          (mask & 4) ? 1 : -1,
+          (mask & 8) ? 1 : -1
+        ]);
+      }
+      const tessEdges = [];
+      for (let i = 0; i < 16; i++) {
+        for (let bit = 0; bit < 4; bit++) {
+          const j = i ^ (1 << bit);
+          if (i < j) tessEdges.push([i, j]);
+        }
+      }
+      // 4D超立方体の6つの2D正方形面（各面4頂点）
+      const tessFaces = [
+        [0, 1, 3, 2],
+        [4, 5, 7, 6],
+        [0, 1, 5, 4],
+        [2, 3, 7, 6],
+        [0, 2, 6, 4],
+        [1, 3, 7, 5]
+      ];
+
+      function rot4(v, a, b, ang) {
+        const c = Math.cos(ang);
+        const s = Math.sin(ang);
+        const va = v[a];
+        const vb = v[b];
+        v[a] = va * c - vb * s;
+        v[b] = va * s + vb * c;
+      }
+
+      function render4DMini(nowMs) {
+        const rect = c4d.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const { ctx, w, h } = prep2DCanvas(c4d, rect.width, rect.height);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const t = nowMs * 0.001;
+        const cx = w * 0.5;
+        const cy = h * 0.56;
+        const scale = Math.min(w, h) * 0.22;
+        const wShift = Math.sin(t * 1.8) * 0.55;
+
+        const pts = tessVerts.map((src) => {
+          const v = [src[0], src[1], src[2], src[3]];
+          rot4(v, 0, 1, t * 0.52);
+          rot4(v, 0, 3, t * 0.88);
+          rot4(v, 1, 2, t * 0.44);
+          rot4(v, 2, 3, t * 0.74);
+
+          const wVal = v[3] + wShift;
+          const k4 = 3.0 / Math.max(0.85, 3.0 - wVal);
+          const x3 = v[0] * k4;
+          const y3 = v[1] * k4;
+          const z3 = v[2] * k4;
+          const k3 = 3.5 / Math.max(1.0, 3.5 - z3 * 0.65);
+
+          return {
+            x: cx + x3 * k3 * scale,
+            y: cy + y3 * k3 * scale,
+            wVal
+          };
+        });
+
+        // 6面（フェース）の半透明発光描画
+        tessFaces.forEach((quad, fIdx) => {
+          const avgW = (pts[quad[0]].wVal + pts[quad[1]].wVal + pts[quad[2]].wVal + pts[quad[3]].wVal) * 0.25;
+          const mixVal = Math.min(1, Math.max(0, (avgW + 1.5) / 3.0));
+          const r = Math.round(184 * (1 - mixVal));
+          const g = Math.round(41 * (1 - mixVal) + 212 * mixVal);
+          const b = 255;
+
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.05 + (fIdx % 3) * 0.02})`;
+          ctx.beginPath();
+          quad.forEach((idx, k) => {
+            if (k === 0) ctx.moveTo(pts[idx].x, pts[idx].y);
+            else ctx.lineTo(pts[idx].x, pts[idx].y);
+          });
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // エッジ描画
+        tessEdges.forEach(([i, j]) => {
+          const a = pts[i];
+          const b = pts[j];
+          const mixVal = Math.min(1, Math.max(0, ((a.wVal + b.wVal) * 0.5 + 1.5) / 3.0));
+          const r = Math.round(184 * (1 - mixVal));
+          const g = Math.round(41 * (1 - mixVal) + 212 * mixVal);
+          const bl = 255;
+
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, 0.85)`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         メインアニメーションループ（非表示タブ時は停止・60fpsスムーズ動作）
+      ===================================================================== */
+      function loop(nowMs) {
+        if (isTabVisible) {
+          renderBgShader(nowMs * 0.001);
+          renderWaveVisualizer(nowMs);
+
+          if (miniCanvasVisible.get(c2d)) render2DMini(nowMs);
+          if (miniCanvasVisible.get(c3d)) render3DMini(nowMs);
+          if (miniCanvasVisible.get(c4d)) render4DMini(nowMs);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
