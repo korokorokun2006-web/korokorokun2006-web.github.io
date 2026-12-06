@@ -128,7 +128,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .status-pill {
@@ -168,6 +168,127 @@
     .sys-metric strong {
       color: var(--accent-3d);
       font-weight: 700;
+    }
+
+    /* BGMセレクター */
+    .bgm-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(7, 9, 14, 0.78);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 4px 2px 8px;
+      gap: 3px;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .bgm-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+      font-family: var(--font-tech);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-right: 3px;
+      white-space: nowrap;
+    }
+
+    .bgm-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .bgm-bars span {
+      width: 2px;
+      height: 4px;
+      background: var(--text-muted);
+      transition: background-color 0.2s ease;
+    }
+
+    .bgm-switcher.is-playing .bgm-bars span:nth-child(1) {
+      animation: eq-bar 0.55s ease-in-out infinite alternate;
+    }
+    .bgm-switcher.is-playing .bgm-bars span:nth-child(2) {
+      animation: eq-bar 0.42s ease-in-out 0.15s infinite alternate;
+    }
+    .bgm-switcher.is-playing .bgm-bars span:nth-child(3) {
+      animation: eq-bar 0.62s ease-in-out 0.08s infinite alternate;
+    }
+
+    .bgm-switcher[data-bgm-active="2d"] .bgm-bars span { background: var(--accent-2d); }
+    .bgm-switcher[data-bgm-active="3d"] .bgm-bars span { background: var(--accent-3d); }
+    .bgm-switcher[data-bgm-active="4d"] .bgm-bars span { background: var(--accent-4d); }
+
+    @keyframes eq-bar {
+      from { height: 3px; }
+      to { height: 11px; }
+    }
+
+    .bgm-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .bgm-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .bgm-btn.active[data-bgm="off"] {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .bgm-btn.active[data-bgm="2d"],
+    .bgm-btn[data-bgm="2d"]:hover {
+      color: var(--accent-2d);
+      border-color: var(--accent-2d);
+      background: var(--accent-2d-soft);
+    }
+
+    .bgm-btn.active[data-bgm="2d"] {
+      background: var(--accent-2d);
+      color: #05080f;
+      box-shadow: 0 0 12px var(--accent-2d-glow);
+    }
+
+    .bgm-btn.active[data-bgm="3d"],
+    .bgm-btn[data-bgm="3d"]:hover {
+      color: var(--accent-3d);
+      border-color: var(--accent-3d);
+      background: var(--accent-3d-soft);
+    }
+
+    .bgm-btn.active[data-bgm="3d"] {
+      background: var(--accent-3d);
+      color: #05080f;
+      box-shadow: 0 0 12px var(--accent-3d-glow);
+    }
+
+    .bgm-btn.active[data-bgm="4d"],
+    .bgm-btn[data-bgm="4d"]:hover {
+      color: var(--accent-4d);
+      border-color: var(--accent-4d);
+      background: var(--accent-4d-soft);
+    }
+
+    .bgm-btn.active[data-bgm="4d"] {
+      background: var(--accent-4d);
+      color: #ffffff;
+      box-shadow: 0 0 12px var(--accent-4d-glow);
     }
 
     /* 言語スイッチャー */
@@ -455,11 +576,30 @@
       font-weight: 700;
     }
 
-    /* カードグリッド */
+    /* カードグリッド（モバイル・タブレット標準） */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 22px;
+    }
+
+    /* PC画面（769px以上）の条件付きグリッドレイアウト */
+    @media (min-width: 769px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .cards-grid.is-filtered-dim {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .cards-grid:not(.is-filtered-dim) .portal-card[data-type="demo"] {
+        order: 1;
+      }
+
+      .cards-grid:not(.is-filtered-dim) .portal-card[data-type="source"] {
+        order: 2;
+      }
     }
 
     .portal-card {
@@ -778,6 +918,18 @@
           <strong id="sysClock">--:--:--</strong>
         </span>
 
+        <!-- BGM次元別スイッチャー -->
+        <div id="bgmSwitcher" class="bgm-switcher" data-bgm-active="off" role="group" aria-label="Dimensional BGM Selector" title="次元別BGMの切り替え">
+          <span class="bgm-label">
+            <span class="bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span data-i18n="bgm_label">BGM:</span>
+          </span>
+          <button class="bgm-btn active" type="button" data-bgm="off" aria-pressed="true" data-i18n="bgm_off">OFF</button>
+          <button class="bgm-btn" type="button" data-bgm="2d" aria-pressed="false" data-i18n="bgm_2d">2D</button>
+          <button class="bgm-btn" type="button" data-bgm="3d" aria-pressed="false" data-i18n="bgm_3d">3D</button>
+          <button class="bgm-btn" type="button" data-bgm="4d" aria-pressed="false" data-i18n="bgm_4d">4D</button>
+        </div>
+
         <!-- 言語切り替えスイッチャー -->
         <div class="lang-switcher" role="group" aria-label="Language Switcher">
           <button class="lang-btn" type="button" data-lang="jp" aria-pressed="false">JP</button>
@@ -786,7 +938,7 @@
           <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">ZH</button>
         </div>
 
-        <!-- オーディオ ON/OFF トグル -->
+        <!-- オーディオ ON/OFF トグル（UI効果音） -->
         <button
           id="audioToggleBtn"
           class="audio-toggle-btn"
@@ -1067,6 +1219,12 @@
           modules_label: 'MODULES:',
           modules_value: '06 稼働中',
           systime_label: 'SYS.TIME:',
+          bgm_label: 'BGM:',
+          bgm_off: 'OFF',
+          bgm_2d: '2D',
+          bgm_3d: '3D',
+          bgm_4d: '4D',
+          bgm_title: '次元別BGMの切り替え',
           audio_on: 'AUDIO: ON',
           audio_off: 'AUDIO: OFF',
           audio_title: 'UIサウンドのON/OFF切り替え',
@@ -1141,6 +1299,12 @@
           modules_label: 'MODULES:',
           modules_value: '06 ACTIVE',
           systime_label: 'SYS.TIME:',
+          bgm_label: 'BGM:',
+          bgm_off: 'OFF',
+          bgm_2d: '2D',
+          bgm_3d: '3D',
+          bgm_4d: '4D',
+          bgm_title: 'Switch Dimensional BGM',
           audio_on: 'AUDIO: ON',
           audio_off: 'AUDIO: OFF',
           audio_title: 'Toggle UI Sound Effects',
@@ -1215,6 +1379,12 @@
           modules_label: 'MODULES:',
           modules_value: '06 활성',
           systime_label: 'SYS.TIME:',
+          bgm_label: 'BGM:',
+          bgm_off: 'OFF',
+          bgm_2d: '2D',
+          bgm_3d: '3D',
+          bgm_4d: '4D',
+          bgm_title: '차원별 BGM 전환',
           audio_on: 'AUDIO: ON',
           audio_off: 'AUDIO: OFF',
           audio_title: 'UI 사운드 ON/OFF 전환',
@@ -1269,7 +1439,7 @@
           c5_tag2: 'W축 위상 시프트',
           c5_tag3: '초평면 슬라이스',
           c6_title: 'Fourworld.js (GitHub)',
-          c6_desc: '제4축(W)을 진정한 공간 차원으로 다루는 단일 파일 WebGL 4D 게임 엔진. 실시간 초평면 슬라이서, 4D 물리, 4D 보로ノ이 파쇄를 구현했습니다.',
+          c6_desc: '제4축(W)을 진정한 공간 차원으로 다루는 단일 파일 WebGL 4D 게임 엔진. 실시간 초평면 슬라이서, 4D 물리, 4D 보로노이 파쇄를 구현했습니다.',
           c6_tag1: '4D 수학',
           c6_tag2: 'SO(4) 로터',
           c6_tag3: 'MIT 라이선스',
@@ -1289,6 +1459,12 @@
           modules_label: '模块状态:',
           modules_value: '06 运行中',
           systime_label: '系统时间:',
+          bgm_label: 'BGM:',
+          bgm_off: '关闭',
+          bgm_2d: '2D',
+          bgm_3d: '3D',
+          bgm_4d: '4D',
+          bgm_title: '切换维度背景音乐',
           audio_on: 'AUDIO: ON',
           audio_off: 'AUDIO: OFF',
           audio_title: '切换界面音效开关',
@@ -1355,7 +1531,7 @@
       };
 
       /* =========================================================
-       * プロシージャル Web Audio API サウンドエンジン
+       * プロシージャル Web Audio API サウンドエンジン (UI効果音 + 次元別BGM)
        * ========================================================= */
       const AUDIO_STORAGE_KEY = 'dwe_portal_audio_enabled';
       const LANG_STORAGE_KEY = 'dwe_portal_lang';
@@ -1367,6 +1543,14 @@
         enabled: true,
         lastHoverAt: 0,
         hoverCooldownMs: 52,
+
+        // BGM シーケンサー状態
+        bgmMode: 'off',
+        bgmBus: null,
+        bgmDelayNode: null,
+        bgmTimer: null,
+        bgmStep: 0,
+        noiseBuffer: null,
 
         loadPreference() {
           try {
@@ -1650,13 +1834,319 @@
             delay: 0.11,
             gainPeak: 0.05
           });
+        },
+
+        /* ---------------------------------------------------------
+         * 次元別プロシージャル BGM シーケンサー (2D / 3D / 4D)
+         * --------------------------------------------------------- */
+        ensureNoiseBuffer() {
+          if (!this.ctx || this.noiseBuffer) return this.noiseBuffer;
+          const length = Math.floor(this.ctx.sampleRate * 0.2);
+          const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          this.noiseBuffer = buffer;
+          return buffer;
+        },
+
+        stopBgmImmediate() {
+          if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+          if (this.bgmBus) {
+            try {
+              this.bgmBus.disconnect();
+            } catch (_) {
+              // ignore
+            }
+            this.bgmBus = null;
+          }
+          this.bgmDelayNode = null;
+        },
+
+        setBgmMode(mode) {
+          this.stopBgmImmediate();
+          this.bgmMode = mode;
+          this.bgmStep = 0;
+
+          if (mode === 'off' || !AudioCtx) return;
+
+          const ctx = this.initContext();
+          if (!ctx) return;
+
+          // BGM専用バスを構築（UI効果音より控えめな音量バランス）
+          const bus = ctx.createGain();
+          bus.gain.value = 0.24;
+          bus.connect(ctx.destination);
+          this.bgmBus = bus;
+
+          // 4D用ディレイ残響ネットワークをバス内に構築
+          if (mode === '4d') {
+            const delay = ctx.createDelay(1.0);
+            delay.delayTime.value = 0.32;
+            const feedback = ctx.createGain();
+            feedback.gain.value = 0.38;
+            const wetFilter = ctx.createBiquadFilter();
+            wetFilter.type = 'lowpass';
+            wetFilter.frequency.value = 2600;
+
+            delay.connect(wetFilter);
+            wetFilter.connect(feedback);
+            feedback.connect(delay);
+            wetFilter.connect(bus);
+            this.bgmDelayNode = delay;
+          }
+
+          // モードごとのテンポ (16分音符 / 8分音符ステップ間隔ms)
+          const stepMsMap = {
+            '2d': 117, // BPM ~128 (16分音符)
+            '3d': 107, // BPM ~140 (16分音符)
+            '4d': 134  // 5/4拍子 浮遊感コズミック (BPM ~112 8分音符基調)
+          };
+          const intervalMs = stepMsMap[mode] || 120;
+
+          // 遅延なしで即座に1ステップ目を鳴らし、ループ開始
+          this.tickBgm();
+          this.bgmTimer = setInterval(() => this.tickBgm(), intervalMs);
+        },
+
+        bgmPlayOsc(freq, duration, type, peak, targetNode) {
+          const ctx = this.ctx;
+          const dest = targetNode || this.bgmBus;
+          if (!ctx || !dest) return;
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+
+        bgmPlayFilteredBass(freq, duration, cutoffStart, cutoffEnd, peak) {
+          const ctx = this.ctx;
+          if (!ctx || !this.bgmBus) return;
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = 'lowpass';
+          filter.Q.value = 5.5;
+          filter.frequency.setValueAtTime(cutoffStart, now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(80, cutoffEnd), now + duration);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.bgmBus);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+
+        bgmPlayKick(peak = 0.22, startFreq = 135) {
+          const ctx = this.ctx;
+          if (!ctx || !this.bgmBus) return;
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.11);
+
+          gain.gain.setValueAtTime(peak, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+          osc.connect(gain);
+          gain.connect(this.bgmBus);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        },
+
+        bgmPlayHat(peak = 0.045, duration = 0.035) {
+          const ctx = this.ctx;
+          if (!ctx || !this.bgmBus) return;
+          const buf = this.ensureNoiseBuffer();
+          if (!buf) return;
+
+          const now = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 6500;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(peak, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.bgmBus);
+          src.start(now);
+          src.stop(now + duration + 0.01);
+        },
+
+        bgmPlayFM4D(carrierFreq, modRatio, modDepth, duration, peak) {
+          const ctx = this.ctx;
+          if (!ctx || !this.bgmBus) return;
+
+          const now = ctx.currentTime;
+          const carrier = ctx.createOscillator();
+          const modulator = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          const outGain = ctx.createGain();
+
+          carrier.type = 'sine';
+          carrier.frequency.setValueAtTime(carrierFreq, now);
+
+          modulator.type = 'sine';
+          modulator.frequency.setValueAtTime(carrierFreq * modRatio, now);
+
+          modGain.gain.setValueAtTime(modDepth, now);
+          modGain.gain.exponentialRampToValueAtTime(1, now + duration);
+
+          outGain.gain.setValueAtTime(0.0001, now);
+          outGain.gain.linearRampToValueAtTime(peak, now + 0.025);
+          outGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          modulator.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(outGain);
+          outGain.connect(this.bgmBus);
+          if (this.bgmDelayNode) {
+            outGain.connect(this.bgmDelayNode);
+          }
+
+          modulator.start(now);
+          carrier.start(now);
+          modulator.stop(now + duration + 0.03);
+          carrier.stop(now + duration + 0.03);
+        },
+
+        tickBgm() {
+          if (!this.bgmBus || !this.ctx || this.bgmMode === 'off') return;
+          const s = this.bgmStep;
+
+          if (this.bgmMode === '2d') {
+            // 2D: レトロ・チップチューン／シンセウェーブ風 (Am - F - C - G)
+            const bar = Math.floor(s / 16) % 4;
+            const stepInBar = s % 16;
+
+            const bassRoots = [110.0, 87.31, 130.81, 98.0]; // A2, F2, C3, G2
+            const arpChords = [
+              [440.0, 523.25, 659.25, 880.0], // Am
+              [349.23, 440.0, 523.25, 698.46], // F
+              [523.25, 659.25, 783.99, 1046.5], // C
+              [392.0, 493.88, 587.33, 783.99]  // G
+            ];
+
+            // 8bit ベースライン (8分音符刻み + オクターブ跳ね)
+            if (stepInBar % 2 === 0) {
+              const root = bassRoots[bar];
+              const freq = (stepInBar % 4 === 2) ? root * 2 : root;
+              this.bgmPlayOsc(freq, 0.14, 'triangle', 0.14);
+            }
+
+            // 矩形波チップアルペジオ (16分音符)
+            const chord = arpChords[bar];
+            const arpNote = chord[stepInBar % 4];
+            this.bgmPlayOsc(arpNote, 0.09, 'square', 0.045);
+
+            // 軽快なチップドラム
+            if (stepInBar % 4 === 0) this.bgmPlayKick(0.16, 120);
+            if (stepInBar % 4 === 2) this.bgmPlayHat(0.035, 0.03);
+            if (stepInBar === 4 || stepInBar === 12) this.bgmPlayHat(0.06, 0.07);
+          } else if (this.bgmMode === '3d') {
+            // 3D: サイバー・ドライビング／ネオンエレクトロ風 (Em - C - D - Bm)
+            const bar = Math.floor(s / 16) % 4;
+            const stepInBar = s % 16;
+
+            const bassRoots = [82.41, 65.41, 73.42, 61.74]; // E2, C2, D2, B1
+            const leadSeq = [
+              [329.63, 392.0, 493.88, 659.25], // Em
+              [261.63, 329.63, 392.0, 523.25], // C
+              [293.66, 369.99, 440.0, 587.33], // D
+              [246.94, 293.66, 369.99, 493.88] // Bm
+            ];
+
+            // ローパスフィルター付き16分疾走シンセベース
+            const bassFreq = (stepInBar % 4 === 3) ? bassRoots[bar] * 2 : bassRoots[bar];
+            this.bgmPlayFilteredBass(bassFreq, 0.1, 1450, 180, 0.13);
+
+            // サイバーシンセリード
+            if (stepInBar % 2 === 0) {
+              const note = leadSeq[bar][(stepInBar / 2) % 4];
+              this.bgmPlayOsc(note, 0.15, 'sawtooth', 0.035);
+            }
+
+            // 4つ打ちドライビングビート + オフビートハット
+            if (stepInBar % 4 === 0) this.bgmPlayKick(0.24, 155);
+            if (stepInBar % 4 === 2) this.bgmPlayHat(0.045, 0.045);
+            if (stepInBar === 4 || stepInBar === 12) this.bgmPlayHat(0.085, 0.09);
+          } else if (this.bgmMode === '4d') {
+            // 4D: ハイパースペース・アンビエント／5/4拍子ポリリズム・コズミック
+            const step10 = s % 10; // 5/4拍子 (8分音符 x 10)
+            const cycle = Math.floor(s / 10) % 3;
+
+            const droneRoots = [73.42, 65.41, 82.41]; // D2, C2, E2
+            const scale4D = [
+              [293.66, 440.0, 554.37, 659.25, 880.0], // D lydian/maj9 flavor
+              [261.63, 392.0, 493.88, 587.33, 783.99],
+              [329.63, 493.88, 622.25, 739.99, 987.77]
+            ];
+
+            // 10ステップ周期の深いコズミックドローン
+            if (step10 === 0) {
+              this.bgmPlayOsc(droneRoots[cycle], 1.25, 'sine', 0.14);
+              this.bgmPlayOsc(droneRoots[cycle] * 1.5, 1.15, 'triangle', 0.05);
+            }
+
+            // 変拍子FMベル・アルペジオ（ディレイ空間残響付き）
+            const pattern = [0, 2, 4, 1, 3, 2, 4, 3, 1, 0];
+            if (step10 !== 4 && step10 !== 9) {
+              const noteFreq = scale4D[cycle][pattern[step10]];
+              const modRatio = (s % 7 === 0) ? 2.5 : 2.0;
+              this.bgmPlayFM4D(noteFreq, modRatio, noteFreq * 0.65, 0.36, 0.055);
+            }
+
+            // ポリリズム的な微細な空間パルス (3ステップ周期)
+            if (s % 3 === 0) {
+              this.bgmPlayHat(0.018, 0.025);
+            }
+          }
+
+          this.bgmStep += 1;
         }
       };
 
       /* =========================================================
-       * DOM参照・多言語状態管理
+       * DOM参照・状態管理
        * ========================================================= */
       const filterButtons = document.querySelectorAll('.filter-btn');
+      const cardsGrid = document.getElementById('cardsGrid');
       const cards = document.querySelectorAll('.portal-card');
       const visibleCountEl = document.getElementById('visibleCount');
       const sysClockEl = document.getElementById('sysClock');
@@ -1664,6 +2154,9 @@
 
       const langButtons = document.querySelectorAll('.lang-btn');
       const i18nElements = document.querySelectorAll('[data-i18n]');
+
+      const bgmSwitcher = document.getElementById('bgmSwitcher');
+      const bgmButtons = document.querySelectorAll('.bgm-btn');
 
       const audioToggleBtn = document.getElementById('audioToggleBtn');
       const audioToggleLabel = document.getElementById('audioToggleLabel');
@@ -1706,6 +2199,16 @@
         audioIconOff.style.display = isOn ? 'none' : 'block';
       }
 
+      function renderBgmUI(mode) {
+        bgmSwitcher.setAttribute('data-bgm-active', mode);
+        bgmSwitcher.classList.toggle('is-playing', mode !== 'off');
+        bgmButtons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-bgm') === mode;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+      }
+
       function applyLanguage(lang) {
         if (!I18N[lang]) return;
         currentLang = lang;
@@ -1715,6 +2218,9 @@
         document.title = dict.doc_title;
         if (launcherControlsNav) {
           launcherControlsNav.setAttribute('aria-label', dict.filter_aria);
+        }
+        if (bgmSwitcher) {
+          bgmSwitcher.setAttribute('title', dict.bgm_title);
         }
 
         i18nElements.forEach((el) => {
@@ -1736,6 +2242,7 @@
       // 初期化
       soundEngine.loadPreference();
       applyLanguage(detectInitialLang());
+      renderBgmUI('off');
 
       // 初回ユーザー操作で AudioContext を安全にアンロック
       const unlockEvents = ['pointerdown', 'keydown', 'touchstart'];
@@ -1744,6 +2251,26 @@
         unlockEvents.forEach((evt) => window.removeEventListener(evt, handleFirstGesture));
       }
       unlockEvents.forEach((evt) => window.addEventListener(evt, handleFirstGesture, { passive: true }));
+
+      // BGM 次元別リアルタイム切り替え
+      bgmButtons.forEach((btn) => {
+        const targetBgm = btn.getAttribute('data-bgm');
+
+        btn.addEventListener('mouseenter', () => {
+          soundEngine.playHover(targetBgm === 'off' ? 'default' : targetBgm);
+        });
+
+        btn.addEventListener('click', () => {
+          soundEngine.initContext();
+          soundEngine.setBgmMode(targetBgm);
+          renderBgmUI(targetBgm);
+          if (targetBgm !== 'off') {
+            soundEngine.playTabSwitch(targetBgm);
+          } else {
+            soundEngine.playGithubClick();
+          }
+        });
+      });
 
       // 言語切り替えボタンイベント
       langButtons.forEach((btn) => {
@@ -1786,9 +2313,11 @@
       updateClock();
       setInterval(updateClock, 1000);
 
-      // フィルター適用
+      // フィルター適用（PC用条件付きグリッドクラス制御含む）
       function applyFilter(dimension) {
         let count = 0;
+
+        cardsGrid.classList.toggle('is-filtered-dim', dimension !== 'all');
 
         cards.forEach((card) => {
           const cardDim = card.getAttribute('data-dim');
