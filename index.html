@@ -6,7 +6,7 @@
   <title>DIMENSIONAL WORLD ENGINES // PORTAL</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-base: #07090e;
@@ -29,9 +29,9 @@
       --accent-4d-glow: rgba(168, 85, 247, 0.42);
       --accent-4d-soft: rgba(168, 85, 247, 0.14);
 
-      --font-display: 'Orbitron', sans-serif;
-      --font-tech: 'Rajdhani', 'Noto Sans JP', sans-serif;
-      --font-body: 'Noto Sans JP', sans-serif;
+      --font-display: 'Orbitron', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
+      --font-tech: 'Rajdhani', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
+      --font-body: 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
     }
 
     *,
@@ -128,7 +128,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .status-pill {
@@ -146,6 +146,7 @@
       background-color: var(--accent-2d);
       box-shadow: 0 0 10px var(--accent-2d);
       animation: pulse-dot 1.8s ease-in-out infinite;
+      flex-shrink: 0;
     }
 
     @keyframes pulse-dot {
@@ -161,11 +162,48 @@
 
     .sys-metric {
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .sys-metric strong {
       color: var(--accent-3d);
       font-weight: 700;
+    }
+
+    /* 言語スイッチャー */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(7, 9, 14, 0.78);
+      border: 1px solid var(--border-subtle);
+      padding: 2px;
+      gap: 2px;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .lang-btn.active {
+      color: #05080f;
+      background: var(--accent-3d);
+      border-color: var(--accent-3d);
+      box-shadow: 0 0 12px var(--accent-3d-glow);
     }
 
     /* AUDIO TOGGLE BUTTON */
@@ -180,7 +218,8 @@
       font-family: var(--font-tech);
       font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
       cursor: pointer;
       transition: all 0.2s ease;
       clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
@@ -206,6 +245,7 @@
       border-radius: 50%;
       background-color: var(--accent-2d);
       box-shadow: 0 0 8px var(--accent-2d);
+      flex-shrink: 0;
     }
 
     .audio-toggle-btn.is-muted {
@@ -266,10 +306,10 @@
 
     .hero-title {
       font-family: var(--font-display);
-      font-size: clamp(1.75rem, 4.2vw, 3.1rem);
+      font-size: clamp(1.7rem, 4vw, 3.05rem);
       font-weight: 900;
       letter-spacing: 0.05em;
-      line-height: 1.15;
+      line-height: 1.18;
       margin-bottom: 14px;
       background: linear-gradient(95deg, #ffffff 10%, #bae6fd 55%, #e9d5ff 95%);
       -webkit-background-clip: text;
@@ -279,7 +319,8 @@
     }
 
     .hero-desc {
-      max-width: 760px;
+      max-width: 780px;
+      min-height: 3.3em;
       color: var(--text-secondary);
       font-size: 0.98rem;
       margin-bottom: 24px;
@@ -287,7 +328,7 @@
 
     .hero-telemetry {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
     }
 
@@ -304,15 +345,15 @@
 
     .telemetry-label {
       font-family: var(--font-tech);
-      font-size: 0.76rem;
-      letter-spacing: 0.12em;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
 
     .telemetry-value {
       font-family: var(--font-display);
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--text-primary);
       margin-top: 2px;
@@ -349,6 +390,7 @@
       font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.08em;
+      white-space: nowrap;
       cursor: pointer;
       transition: all 0.22s ease;
       clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
@@ -405,6 +447,7 @@
       font-size: 0.92rem;
       letter-spacing: 0.08em;
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .result-readout span {
@@ -428,6 +471,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-height: 332px;
       padding: 24px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -507,9 +551,10 @@
     /* カードヘッダー */
     .card-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 16px;
     }
 
@@ -518,9 +563,9 @@
       align-items: center;
       gap: 6px;
       font-family: var(--font-display);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.08em;
       color: var(--card-accent);
       padding: 4px 10px;
       background: var(--card-soft);
@@ -531,9 +576,10 @@
       font-family: var(--font-tech);
       font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       padding: 4px 10px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .type-badge.demo {
@@ -551,7 +597,7 @@
     /* カードタイトル & 説明 */
     .card-title {
       font-family: var(--font-display);
-      font-size: 1.32rem;
+      font-size: 1.3rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       color: #ffffff;
@@ -578,7 +624,7 @@
       font-family: var(--font-tech);
       font-size: 0.78rem;
       font-weight: 600;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: #cbd5e1;
       padding: 3px 9px;
       background: rgba(30, 41, 59, 0.65);
@@ -607,7 +653,8 @@
       font-family: var(--font-display);
       font-size: 0.84rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.09em;
+      white-space: nowrap;
       transition: all 0.22s ease;
       clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     }
@@ -710,14 +757,36 @@
       <div class="sys-topbar-left">
         <span class="status-pill">
           <span class="status-dot" aria-hidden="true"></span>
-          SYSTEM ONLINE // HYPER-LAUNCHER READY
+          <span data-i18n="sys_status">SYSTEM ONLINE // HYPER-LAUNCHER READY</span>
         </span>
-        <span class="sys-metric">RUNTIME: <strong>NATIVE WEBGL + WEB AUDIO</strong></span>
-        <span class="sys-metric">DEPS: <strong>ZERO</strong></span>
+        <span class="sys-metric">
+          <span data-i18n="runtime_label">RUNTIME:</span>
+          <strong data-i18n="runtime_value">NATIVE WEBGL + WEB AUDIO</strong>
+        </span>
+        <span class="sys-metric">
+          <span data-i18n="deps_label">DEPS:</span>
+          <strong data-i18n="deps_value">ZERO</strong>
+        </span>
       </div>
       <div class="sys-topbar-right">
-        <span class="sys-metric">MODULES: <strong>06 ACTIVE</strong></span>
-        <span class="sys-metric">SYS.TIME: <strong id="sysClock">--:--:--</strong></span>
+        <span class="sys-metric">
+          <span data-i18n="modules_label">MODULES:</span>
+          <strong data-i18n="modules_value">06 ACTIVE</strong>
+        </span>
+        <span class="sys-metric">
+          <span data-i18n="systime_label">SYS.TIME:</span>
+          <strong id="sysClock">--:--:--</strong>
+        </span>
+
+        <!-- 言語切り替えスイッチャー -->
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button class="lang-btn" type="button" data-lang="jp" aria-pressed="false">JP</button>
+          <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button class="lang-btn" type="button" data-lang="kr" aria-pressed="false">KR</button>
+          <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">ZH</button>
+        </div>
+
+        <!-- オーディオ ON/OFF トグル -->
         <button
           id="audioToggleBtn"
           class="audio-toggle-btn"
@@ -745,30 +814,30 @@
     <section class="hero" aria-labelledby="portalTitle">
       <div class="hero-eyebrow">
         <span>&#9670;</span>
-        <span>MULTI-DIMENSIONAL GAME ENGINE SUITE</span>
+        <span data-i18n="hero_eyebrow">MULTI-DIMENSIONAL GAME ENGINE SUITE</span>
       </div>
-      <h1 class="hero-title" id="portalTitle">DIMENSIONAL WORLD ENGINES // PORTAL</h1>
-      <p class="hero-desc">
+      <h1 class="hero-title" id="portalTitle" data-i18n="hero_title">DIMENSIONAL WORLD ENGINES // PORTAL</h1>
+      <p class="hero-desc" data-i18n="hero_desc">
         依存関係ゼロ・単一ファイル構成で動作する純粋WebGLゲームエンジン群（2D / 3D / 4D）の統合ランチャー。
         プレイアブルデモの即時起動と、各エンジンのGitHubソースコードへダイレクトにアクセスできます。
       </p>
 
       <div class="hero-telemetry">
         <div class="telemetry-box dim-2d">
-          <div class="telemetry-label">2D KERNEL</div>
-          <div class="telemetry-value">Secondworld.js (SW)</div>
+          <div class="telemetry-label" data-i18n="kernel_2d_label">2D KERNEL</div>
+          <div class="telemetry-value" data-i18n="kernel_2d_value">Secondworld.js (SW)</div>
         </div>
         <div class="telemetry-box dim-3d">
-          <div class="telemetry-label">3D KERNEL</div>
-          <div class="telemetry-value">Thirdworld.js (TW)</div>
+          <div class="telemetry-label" data-i18n="kernel_3d_label">3D KERNEL</div>
+          <div class="telemetry-value" data-i18n="kernel_3d_value">Thirdworld.js (TW)</div>
         </div>
         <div class="telemetry-box dim-4d">
-          <div class="telemetry-label">4D KERNEL</div>
-          <div class="telemetry-value">Fourworld.js (FW v5.0.0)</div>
+          <div class="telemetry-label" data-i18n="kernel_4d_label">4D KERNEL</div>
+          <div class="telemetry-value" data-i18n="kernel_4d_value">Fourworld.js (FW v5.0.0)</div>
         </div>
         <div class="telemetry-box">
-          <div class="telemetry-label">LICENSE</div>
-          <div class="telemetry-value">MIT OPEN SOURCE</div>
+          <div class="telemetry-label" data-i18n="license_label">LICENSE</div>
+          <div class="telemetry-value" data-i18n="license_value">MIT OPEN SOURCE</div>
         </div>
       </div>
     </section>
@@ -777,20 +846,22 @@
     <nav class="launcher-controls" aria-label="次元フィルター">
       <div class="filter-tabs" role="tablist">
         <button class="filter-btn active" type="button" data-filter="all" role="tab" aria-selected="true">
-          ALL <span class="count">06</span>
+          <span data-i18n="filter_all">ALL</span> <span class="count">06</span>
         </button>
         <button class="filter-btn" type="button" data-filter="2d" role="tab" aria-selected="false">
-          2D // SW <span class="count">02</span>
+          <span data-i18n="filter_2d">2D // SW</span> <span class="count">02</span>
         </button>
         <button class="filter-btn" type="button" data-filter="3d" role="tab" aria-selected="false">
-          3D // TW <span class="count">02</span>
+          <span data-i18n="filter_3d">3D // TW</span> <span class="count">02</span>
         </button>
         <button class="filter-btn" type="button" data-filter="4d" role="tab" aria-selected="false">
-          4D // FW <span class="count">02</span>
+          <span data-i18n="filter_4d">4D // FW</span> <span class="count">02</span>
         </button>
       </div>
       <div class="result-readout">
-        DISPLAYING: <span id="visibleCount">06</span> / 06 NODES
+        <span data-i18n="displaying_prefix">DISPLAYING:</span>
+        <span id="visibleCount">06</span>
+        <span data-i18n="displaying_suffix">/ 06 NODES</span>
       </div>
     </nav>
 
@@ -800,17 +871,17 @@
       <article class="portal-card" data-dim="2d" data-type="demo">
         <div>
           <div class="card-header">
-            <span class="dim-badge">2D // Secondworld.js (SW)</span>
-            <span class="type-badge demo">PLAYABLE DEMO</span>
+            <span class="dim-badge" data-i18n="badge_2d">2D // Secondworld.js (SW)</span>
+            <span class="type-badge demo" data-i18n="type_demo">PLAYABLE DEMO</span>
           </div>
-          <h2 class="card-title">STORM DIGGER</h2>
-          <p class="card-desc">
+          <h2 class="card-title" data-i18n="c1_title">STORM DIGGER</h2>
+          <p class="card-desc" data-i18n="c1_desc">
             地形掘削レーザーや衝撃ボムで地下を掘り進み、コアを回収する2Dアクション・サンドボックス。天候変化や流体・破壊物理を搭載。
           </p>
           <div class="card-tags">
-            <span class="tag-chip">2D Action</span>
-            <span class="tag-chip">Sandbox</span>
-            <span class="tag-chip">Destructible Terrain</span>
+            <span class="tag-chip" data-i18n="c1_tag1">2D Action</span>
+            <span class="tag-chip" data-i18n="c1_tag2">Sandbox</span>
+            <span class="tag-chip" data-i18n="c1_tag3">Destructible Terrain</span>
           </div>
         </div>
         <div class="card-footer">
@@ -818,7 +889,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.14v14l11-7-11-7z"/>
             </svg>
-            <span>PLAY DEMO</span>
+            <span data-i18n="btn_play_demo">PLAY DEMO</span>
           </a>
         </div>
       </article>
@@ -827,17 +898,17 @@
       <article class="portal-card" data-dim="2d" data-type="source">
         <div>
           <div class="card-header">
-            <span class="dim-badge">2D // Secondworld.js (SW)</span>
-            <span class="type-badge source">ENGINE / SOURCE</span>
+            <span class="dim-badge" data-i18n="badge_2d">2D // Secondworld.js (SW)</span>
+            <span class="type-badge source" data-i18n="type_source">ENGINE / SOURCE</span>
           </div>
-          <h2 class="card-title">Secondworld.js (GitHub)</h2>
-          <p class="card-desc">
+          <h2 class="card-title" data-i18n="c2_title">Secondworld.js (GitHub)</h2>
+          <p class="card-desc" data-i18n="c2_desc">
             依存関係ゼロ・単一ファイルの純粋なWebGL &amp; Web Audio 2Dゲームエンジン。Zero-GC設計、2Dライティング、破壊地形、物理演算を完備。
           </p>
           <div class="card-tags">
-            <span class="tag-chip">WebGL</span>
-            <span class="tag-chip">Zero-GC</span>
-            <span class="tag-chip">MIT License</span>
+            <span class="tag-chip" data-i18n="c2_tag1">WebGL</span>
+            <span class="tag-chip" data-i18n="c2_tag2">Zero-GC</span>
+            <span class="tag-chip" data-i18n="c2_tag3">MIT License</span>
           </div>
         </div>
         <div class="card-footer">
@@ -845,7 +916,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
             </svg>
-            <span>GITHUB</span>
+            <span data-i18n="btn_github">GITHUB</span>
           </a>
         </div>
       </article>
@@ -854,17 +925,17 @@
       <article class="portal-card" data-dim="3d" data-type="demo">
         <div>
           <div class="card-header">
-            <span class="dim-badge">3D // Thirdworld.js (TW)</span>
-            <span class="type-badge demo">PLAYABLE DEMO</span>
+            <span class="dim-badge" data-i18n="badge_3d">3D // Thirdworld.js (TW)</span>
+            <span class="type-badge demo" data-i18n="type_demo">PLAYABLE DEMO</span>
           </div>
-          <h2 class="card-title">HYPER SHATTER 4WD</h2>
-          <p class="card-desc">
+          <h2 class="card-title" data-i18n="c3_title">HYPER SHATTER 4WD</h2>
+          <p class="card-desc" data-i18n="c3_desc">
             起伏に富んだ3Dフィールドを4WDバギーで駆け抜け、ボロノイ構造体を体当たりで粉砕する3Dドライビング＆破壊アクション。
           </p>
           <div class="card-tags">
-            <span class="tag-chip">3D Driving</span>
-            <span class="tag-chip">Voronoi Destruction</span>
-            <span class="tag-chip">4WD Physics</span>
+            <span class="tag-chip" data-i18n="c3_tag1">3D Driving</span>
+            <span class="tag-chip" data-i18n="c3_tag2">Voronoi Destruction</span>
+            <span class="tag-chip" data-i18n="c3_tag3">4WD Physics</span>
           </div>
         </div>
         <div class="card-footer">
@@ -872,7 +943,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.14v14l11-7-11-7z"/>
             </svg>
-            <span>PLAY DEMO</span>
+            <span data-i18n="btn_play_demo">PLAY DEMO</span>
           </a>
         </div>
       </article>
@@ -881,17 +952,17 @@
       <article class="portal-card" data-dim="3d" data-type="source">
         <div>
           <div class="card-header">
-            <span class="dim-badge">3D // Thirdworld.js (TW)</span>
-            <span class="type-badge source">ENGINE / SOURCE</span>
+            <span class="dim-badge" data-i18n="badge_3d">3D // Thirdworld.js (TW)</span>
+            <span class="type-badge source" data-i18n="type_source">ENGINE / SOURCE</span>
           </div>
-          <h2 class="card-title">Thirdworld.js (GitHub)</h2>
-          <p class="card-desc">
+          <h2 class="card-title" data-i18n="c4_title">Thirdworld.js (GitHub)</h2>
+          <p class="card-desc" data-i18n="c4_desc">
             依存関係ゼロ・単一ファイルのネイティブWebGL 3Dゲームエンジン。PBR-liteレンダリング、ソフトシャドウ、4輪サスペンション、3Dボロノイ破砕を搭載。
           </p>
           <div class="card-tags">
-            <span class="tag-chip">WebGL 3D</span>
-            <span class="tag-chip">PBR-Lite</span>
-            <span class="tag-chip">MIT License</span>
+            <span class="tag-chip" data-i18n="c4_tag1">WebGL 3D</span>
+            <span class="tag-chip" data-i18n="c4_tag2">PBR-Lite</span>
+            <span class="tag-chip" data-i18n="c4_tag3">MIT License</span>
           </div>
         </div>
         <div class="card-footer">
@@ -899,7 +970,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
             </svg>
-            <span>GITHUB</span>
+            <span data-i18n="btn_github">GITHUB</span>
           </a>
         </div>
       </article>
@@ -908,17 +979,17 @@
       <article class="portal-card" data-dim="4d" data-type="demo">
         <div>
           <div class="card-header">
-            <span class="dim-badge">4D // Fourworld.js (FW v5.0.0)</span>
-            <span class="type-badge demo">PLAYABLE DEMO</span>
+            <span class="dim-badge" data-i18n="badge_4d">4D // Fourworld.js (FW v5.0.0)</span>
+            <span class="type-badge demo" data-i18n="type_demo">PLAYABLE DEMO</span>
           </div>
-          <h2 class="card-title">PHASE INFILTRATOR 4D</h2>
-          <p class="card-desc">
+          <h2 class="card-title" data-i18n="c5_title">PHASE INFILTRATOR 4D</h2>
+          <p class="card-desc" data-i18n="c5_desc">
             第4の空間軸「W軸」の位相をシフトして壁をすり抜け、監視ドローンを回避しながら最深部の4Dコアを破壊する4次元ステルスアクション。
           </p>
           <div class="card-tags">
-            <span class="tag-chip">4D Stealth</span>
-            <span class="tag-chip">W-Axis Phase</span>
-            <span class="tag-chip">Hyperplane</span>
+            <span class="tag-chip" data-i18n="c5_tag1">4D Stealth</span>
+            <span class="tag-chip" data-i18n="c5_tag2">W-Axis Phase</span>
+            <span class="tag-chip" data-i18n="c5_tag3">Hyperplane</span>
           </div>
         </div>
         <div class="card-footer">
@@ -926,7 +997,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.14v14l11-7-11-7z"/>
             </svg>
-            <span>PLAY DEMO</span>
+            <span data-i18n="btn_play_demo">PLAY DEMO</span>
           </a>
         </div>
       </article>
@@ -935,17 +1006,17 @@
       <article class="portal-card" data-dim="4d" data-type="source">
         <div>
           <div class="card-header">
-            <span class="dim-badge">4D // Fourworld.js (FW v5.0.0)</span>
-            <span class="type-badge source">ENGINE / SOURCE</span>
+            <span class="dim-badge" data-i18n="badge_4d">4D // Fourworld.js (FW v5.0.0)</span>
+            <span class="type-badge source" data-i18n="type_source">ENGINE / SOURCE</span>
           </div>
-          <h2 class="card-title">Fourworld.js (GitHub)</h2>
-          <p class="card-desc">
+          <h2 class="card-title" data-i18n="c6_title">Fourworld.js (GitHub)</h2>
+          <p class="card-desc" data-i18n="c6_desc">
             第4軸(W)を真の空間次元として扱う単一ファイルWebGL 4Dゲームエンジン。リアルタイム超平面スライサー、4D物理、4Dボロノイ破砕を実装。
           </p>
           <div class="card-tags">
-            <span class="tag-chip">4D Math</span>
-            <span class="tag-chip">SO(4) Rotor</span>
-            <span class="tag-chip">MIT License</span>
+            <span class="tag-chip" data-i18n="c6_tag1">4D Math</span>
+            <span class="tag-chip" data-i18n="c6_tag2">SO(4) Rotor</span>
+            <span class="tag-chip" data-i18n="c6_tag3">MIT License</span>
           </div>
         </div>
         <div class="card-footer">
@@ -953,7 +1024,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
             </svg>
-            <span>GITHUB</span>
+            <span data-i18n="btn_github">GITHUB</span>
           </a>
         </div>
       </article>
@@ -961,19 +1032,19 @@
 
     <!-- フッター -->
     <footer class="portal-footer">
-      <div>DIMENSIONAL WORLD ENGINES // PORTAL INTERFACE</div>
+      <div data-i18n="footer_brand">DIMENSIONAL WORLD ENGINES // PORTAL INTERFACE</div>
       <div class="footer-legend">
         <span class="legend-item">
           <span class="legend-dot" style="background: var(--accent-2d); box-shadow: 0 0 8px var(--accent-2d);"></span>
-          2D: Secondworld.js
+          <span data-i18n="legend_2d">2D: Secondworld.js</span>
         </span>
         <span class="legend-item">
           <span class="legend-dot" style="background: var(--accent-3d); box-shadow: 0 0 8px var(--accent-3d);"></span>
-          3D: Thirdworld.js
+          <span data-i18n="legend_3d">3D: Thirdworld.js</span>
         </span>
         <span class="legend-item">
           <span class="legend-dot" style="background: var(--accent-4d); box-shadow: 0 0 8px var(--accent-4d);"></span>
-          4D: Fourworld.js
+          <span data-i18n="legend_4d">4D: Fourworld.js</span>
         </span>
       </div>
     </footer>
@@ -982,9 +1053,312 @@
   <script>
     (function () {
       /* =========================================================
+       * 4言語翻訳辞書 (JP / EN / KR / ZH)
+       * ========================================================= */
+      const I18N = {
+        jp: {
+          html_lang: 'ja',
+          doc_title: 'DIMENSIONAL WORLD ENGINES // 多次元ゲームエンジンポータル',
+          sys_status: 'SYSTEM ONLINE // ハイパーランチャー稼働中',
+          runtime_label: 'RUNTIME:',
+          runtime_value: 'NATIVE WEBGL + WEB AUDIO',
+          deps_label: 'DEPS:',
+          deps_value: 'ゼロ依存',
+          modules_label: 'MODULES:',
+          modules_value: '06 稼働中',
+          systime_label: 'SYS.TIME:',
+          audio_on: 'AUDIO: ON',
+          audio_off: 'AUDIO: OFF',
+          audio_title: 'UIサウンドのON/OFF切り替え',
+          hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
+          hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
+          hero_desc: '依存関係ゼロ・単一ファイル構成で動作する純粋WebGLゲームエンジン群（2D / 3D / 4D）の統合ランチャー。プレイアブルデモの即時起動と、各エンジンのGitHubソースコードへダイレクトにアクセスできます。',
+          kernel_2d_label: '2D カーネル',
+          kernel_2d_value: 'Secondworld.js (SW)',
+          kernel_3d_label: '3D カーネル',
+          kernel_3d_value: 'Thirdworld.js (TW)',
+          kernel_4d_label: '4D カーネル',
+          kernel_4d_value: 'Fourworld.js (FW v5.0.0)',
+          license_label: 'ライセンス',
+          license_value: 'MIT オープンソース',
+          filter_aria: '次元フィルター',
+          filter_all: 'ALL',
+          filter_2d: '2D // SW',
+          filter_3d: '3D // TW',
+          filter_4d: '4D // FW',
+          displaying_prefix: '表示中:',
+          displaying_suffix: '/ 06 ノード',
+          badge_2d: '2D // Secondworld.js (SW)',
+          badge_3d: '3D // Thirdworld.js (TW)',
+          badge_4d: '4D // Fourworld.js (FW v5.0.0)',
+          type_demo: 'プレイアブルデモ',
+          type_source: 'エンジン / ソース',
+          btn_play_demo: 'デモをプレイ',
+          btn_github: 'GITHUB ソース',
+          c1_title: 'STORM DIGGER',
+          c1_desc: '地形掘削レーザーや衝撃ボムで地下を掘り進み、コアを回収する2Dアクション・サンドボックス。天候変化や流体・破壊物理を搭載。',
+          c1_tag1: '2Dアクション',
+          c1_tag2: 'サンドボックス',
+          c1_tag3: '破壊可能地形',
+          c2_title: 'Secondworld.js (GitHub)',
+          c2_desc: '依存関係ゼロ・単一ファイルの純粋なWebGL & Web Audio 2Dゲームエンジン。Zero-GC設計、2Dライティング、破壊地形、物理演算を完備。',
+          c2_tag1: 'WebGL',
+          c2_tag2: 'Zero-GC設計',
+          c2_tag3: 'MITライセンス',
+          c3_title: 'HYPER SHATTER 4WD',
+          c3_desc: '起伏に富んだ3Dフィールドを4WDバギーで駆け抜け、ボロノイ構造体を体当たりで粉砕する3Dドライビング＆破壊アクション。',
+          c3_tag1: '3Dドライビング',
+          c3_tag2: 'ボロノイ破壊',
+          c3_tag3: '4WD物理演算',
+          c4_title: 'Thirdworld.js (GitHub)',
+          c4_desc: '依存関係ゼロ・単一ファイルのネイティブWebGL 3Dゲームエンジン。PBR-liteレンダリング、ソフトシャドウ、4輪サスペンション、3Dボロノイ破砕を搭載。',
+          c4_tag1: 'WebGL 3D',
+          c4_tag2: 'PBR-Lite',
+          c4_tag3: 'MITライセンス',
+          c5_title: 'PHASE INFILTRATOR 4D',
+          c5_desc: '第4の空間軸「W軸」の位相をシフトして壁をすり抜け、監視ドローンを回避しながら最深部の4Dコアを破壊する4次元ステルスアクション。',
+          c5_tag1: '4Dステルス',
+          c5_tag2: 'W軸位相シフト',
+          c5_tag3: '超平面スライス',
+          c6_title: 'Fourworld.js (GitHub)',
+          c6_desc: '第4軸(W)を真の空間次元として扱う単一ファイルWebGL 4Dゲームエンジン。リアルタイム超平面スライサー、4D物理、4Dボロノイ破砕を実装。',
+          c6_tag1: '4D数学',
+          c6_tag2: 'SO(4) ローター',
+          c6_tag3: 'MITライセンス',
+          footer_brand: 'DIMENSIONAL WORLD ENGINES // ポータルインターフェース',
+          legend_2d: '2D: Secondworld.js',
+          legend_3d: '3D: Thirdworld.js',
+          legend_4d: '4D: Fourworld.js'
+        },
+        en: {
+          html_lang: 'en',
+          doc_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
+          sys_status: 'SYSTEM ONLINE // HYPER-LAUNCHER READY',
+          runtime_label: 'RUNTIME:',
+          runtime_value: 'NATIVE WEBGL + WEB AUDIO',
+          deps_label: 'DEPS:',
+          deps_value: 'ZERO',
+          modules_label: 'MODULES:',
+          modules_value: '06 ACTIVE',
+          systime_label: 'SYS.TIME:',
+          audio_on: 'AUDIO: ON',
+          audio_off: 'AUDIO: OFF',
+          audio_title: 'Toggle UI Sound Effects',
+          hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
+          hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
+          hero_desc: 'Unified launcher for zero-dependency, single-file native WebGL game engines spanning 2D, 3D, and 4D space. Launch playable demos instantly or dive directly into each engine’s GitHub repository.',
+          kernel_2d_label: '2D KERNEL',
+          kernel_2d_value: 'Secondworld.js (SW)',
+          kernel_3d_label: '3D KERNEL',
+          kernel_3d_value: 'Thirdworld.js (TW)',
+          kernel_4d_label: '4D KERNEL',
+          kernel_4d_value: 'Fourworld.js (FW v5.0.0)',
+          license_label: 'LICENSE',
+          license_value: 'MIT OPEN SOURCE',
+          filter_aria: 'Dimension Filter',
+          filter_all: 'ALL',
+          filter_2d: '2D // SW',
+          filter_3d: '3D // TW',
+          filter_4d: '4D // FW',
+          displaying_prefix: 'DISPLAYING:',
+          displaying_suffix: '/ 06 NODES',
+          badge_2d: '2D // Secondworld.js (SW)',
+          badge_3d: '3D // Thirdworld.js (TW)',
+          badge_4d: '4D // Fourworld.js (FW v5.0.0)',
+          type_demo: 'PLAYABLE DEMO',
+          type_source: 'ENGINE / SOURCE',
+          btn_play_demo: 'PLAY DEMO',
+          btn_github: 'GITHUB',
+          c1_title: 'STORM DIGGER',
+          c1_desc: 'Carve deep underground with excavation lasers and shock bombs to recover energy cores in this 2D action sandbox featuring dynamic weather, fluid simulation, and destructible physics.',
+          c1_tag1: '2D Action',
+          c1_tag2: 'Sandbox',
+          c1_tag3: 'Destructible Terrain',
+          c2_title: 'Secondworld.js (GitHub)',
+          c2_desc: 'Zero-dependency, single-file pure WebGL & Web Audio 2D game engine. Built with Zero-GC architecture, 2D dynamic lighting, destructible terrain, and integrated physics.',
+          c2_tag1: 'WebGL',
+          c2_tag2: 'Zero-GC',
+          c2_tag3: 'MIT License',
+          c3_title: 'HYPER SHATTER 4WD',
+          c3_desc: 'Tear across undulating 3D terrain in a 4WD buggy and smash through Voronoi structures at high speed in this visceral 3D driving and destruction action game.',
+          c3_tag1: '3D Driving',
+          c3_tag2: 'Voronoi Destruction',
+          c3_tag3: '4WD Physics',
+          c4_title: 'Thirdworld.js (GitHub)',
+          c4_desc: 'Zero-dependency, single-file native WebGL 3D game engine featuring PBR-lite rendering, soft shadows, 4-wheel suspension physics, and real-time 3D Voronoi fracturing.',
+          c4_tag1: 'WebGL 3D',
+          c4_tag2: 'PBR-Lite',
+          c4_tag3: 'MIT License',
+          c5_title: 'PHASE INFILTRATOR 4D',
+          c5_desc: 'Shift your phase along the 4th spatial W-axis to slip through solid walls, evade patrol drones, and shatter the 4D core deep within the facility.',
+          c5_tag1: '4D Stealth',
+          c5_tag2: 'W-Axis Phase',
+          c5_tag3: 'Hyperplane',
+          c6_title: 'Fourworld.js (GitHub)',
+          c6_desc: 'Single-file WebGL 4D game engine treating the 4th axis (W) as a true spatial dimension. Features a real-time hyperplane slicer, 4D physics, and 4D Voronoi shattering.',
+          c6_tag1: '4D Math',
+          c6_tag2: 'SO(4) Rotor',
+          c6_tag3: 'MIT License',
+          footer_brand: 'DIMENSIONAL WORLD ENGINES // PORTAL INTERFACE',
+          legend_2d: '2D: Secondworld.js',
+          legend_3d: '3D: Thirdworld.js',
+          legend_4d: '4D: Fourworld.js'
+        },
+        kr: {
+          html_lang: 'ko',
+          doc_title: 'DIMENSIONAL WORLD ENGINES // 다차원 게임 엔진 포털',
+          sys_status: 'SYSTEM ONLINE // 하이퍼 런처 가동 중',
+          runtime_label: 'RUNTIME:',
+          runtime_value: 'NATIVE WEBGL + WEB AUDIO',
+          deps_label: 'DEPS:',
+          deps_value: '제로 의존성',
+          modules_label: 'MODULES:',
+          modules_value: '06 활성',
+          systime_label: 'SYS.TIME:',
+          audio_on: 'AUDIO: ON',
+          audio_off: 'AUDIO: OFF',
+          audio_title: 'UI 사운드 ON/OFF 전환',
+          hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
+          hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
+          hero_desc: '외부 의존성 제로·단일 파일 구성으로 작동하는 순수 WebGL 게임 엔진군(2D / 3D / 4D)의 통합 런처입니다. 플레이어블 데모를 즉시 실행하거나 각 엔진의 GitHub 소스 코드에 바로 액세스할 수 있습니다.',
+          kernel_2d_label: '2D 커널',
+          kernel_2d_value: 'Secondworld.js (SW)',
+          kernel_3d_label: '3D 커널',
+          kernel_3d_value: 'Thirdworld.js (TW)',
+          kernel_4d_label: '4D 커널',
+          kernel_4d_value: 'Fourworld.js (FW v5.0.0)',
+          license_label: '라이선스',
+          license_value: 'MIT 오픈소스',
+          filter_aria: '차원 필터',
+          filter_all: '전체',
+          filter_2d: '2D // SW',
+          filter_3d: '3D // TW',
+          filter_4d: '4D // FW',
+          displaying_prefix: '표시 중:',
+          displaying_suffix: '/ 06 노드',
+          badge_2d: '2D // Secondworld.js (SW)',
+          badge_3d: '3D // Thirdworld.js (TW)',
+          badge_4d: '4D // Fourworld.js (FW v5.0.0)',
+          type_demo: '플레이어블 데모',
+          type_source: '엔진 / 소스코드',
+          btn_play_demo: '데모 플레이',
+          btn_github: 'GITHUB 소스',
+          c1_title: 'STORM DIGGER',
+          c1_desc: '지형 굴착 레이저와 충격 폭탄으로 지하를 파고들어 코어를 회수하는 2D 액션 샌드박스. 기상 변화와 유체·파괴 물리 엔진을 탑재했습니다.',
+          c1_tag1: '2D 액션',
+          c1_tag2: '샌드박스',
+          c1_tag3: '파괴 가능 지형',
+          c2_title: 'Secondworld.js (GitHub)',
+          c2_desc: '의존성 제로·단일 파일 순수 WebGL & Web Audio 2D 게임 엔진. Zero-GC 설계, 2D 라이팅, 파괴 지형, 물리 연산을 완벽하게 지원합니다.',
+          c2_tag1: 'WebGL',
+          c2_tag2: 'Zero-GC 설계',
+          c2_tag3: 'MIT 라이선스',
+          c3_title: 'HYPER SHATTER 4WD',
+          c3_desc: '굴곡진 3D 필드를 4WD 버기로 질주하며 보로노이 구조물을 정면 충돌로 산산조각 내는 3D 드라이빙 & 파괴 액션 게임입니다.',
+          c3_tag1: '3D 드라이빙',
+          c3_tag2: '보로노이 파괴',
+          c3_tag3: '4WD 물리 엔진',
+          c4_title: 'Thirdworld.js (GitHub)',
+          c4_desc: '의존성 제로·단일 파일 네이티브 WebGL 3D 게임 엔진. PBR-lite 렌더링, 소프트 섀도우, 4륜 서스펜션, 실시간 3D 보로노이 파쇄를 탑재했습니다.',
+          c4_tag1: 'WebGL 3D',
+          c4_tag2: 'PBR-Lite',
+          c4_tag3: 'MIT 라이선스',
+          c5_title: 'PHASE INFILTRATOR 4D',
+          c5_desc: '제4의 공간축 "W축"의 위상을 시프트해 벽을 통과하고, 감시 드론을 따돌리며 최심부의 4D 코어를 파괴하는 4차원 스텔스 액션입니다.',
+          c5_tag1: '4D 스텔스',
+          c5_tag2: 'W축 위상 시프트',
+          c5_tag3: '초평면 슬라이스',
+          c6_title: 'Fourworld.js (GitHub)',
+          c6_desc: '제4축(W)을 진정한 공간 차원으로 다루는 단일 파일 WebGL 4D 게임 엔진. 실시간 초평면 슬라이서, 4D 물리, 4D 보로ノ이 파쇄를 구현했습니다.',
+          c6_tag1: '4D 수학',
+          c6_tag2: 'SO(4) 로터',
+          c6_tag3: 'MIT 라이선스',
+          footer_brand: 'DIMENSIONAL WORLD ENGINES // 포털 인터페이스',
+          legend_2d: '2D: Secondworld.js',
+          legend_3d: '3D: Thirdworld.js',
+          legend_4d: '4D: Fourworld.js'
+        },
+        zh: {
+          html_lang: 'zh-CN',
+          doc_title: 'DIMENSIONAL WORLD ENGINES // 多维游戏引擎门户',
+          sys_status: 'SYSTEM ONLINE // 超维启动器就绪',
+          runtime_label: '运行环境:',
+          runtime_value: 'NATIVE WEBGL + WEB AUDIO',
+          deps_label: '外部依赖:',
+          deps_value: '零依赖',
+          modules_label: '模块状态:',
+          modules_value: '06 运行中',
+          systime_label: '系统时间:',
+          audio_on: 'AUDIO: ON',
+          audio_off: 'AUDIO: OFF',
+          audio_title: '切换界面音效开关',
+          hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
+          hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
+          hero_desc: '零依赖、单文件架构的纯正 WebGL 游戏引擎矩阵（2D / 3D / 4D）集成启动台。支持即时启动可玩试玩版，或直接访问各引擎的 GitHub 源代码仓库。',
+          kernel_2d_label: '2D 内核',
+          kernel_2d_value: 'Secondworld.js (SW)',
+          kernel_3d_label: '3D 内核',
+          kernel_3d_value: 'Thirdworld.js (TW)',
+          kernel_4d_label: '4D 内核',
+          kernel_4d_value: 'Fourworld.js (FW v5.0.0)',
+          license_label: '开源协议',
+          license_value: 'MIT 开源协议',
+          filter_aria: '维度筛选器',
+          filter_all: '全部',
+          filter_2d: '2D // SW',
+          filter_3d: '3D // TW',
+          filter_4d: '4D // FW',
+          displaying_prefix: '当前显示:',
+          displaying_suffix: '/ 06 节点',
+          badge_2d: '2D // Secondworld.js (SW)',
+          badge_3d: '3D // Thirdworld.js (TW)',
+          badge_4d: '4D // Fourworld.js (FW v5.0.0)',
+          type_demo: '可玩试玩版',
+          type_source: '引擎 / 源码',
+          btn_play_demo: '立即试玩',
+          btn_github: 'GITHUB 源码',
+          c1_title: 'STORM DIGGER',
+          c1_desc: '使用地形挖掘激光与冲击炸弹深入地下，回收能量核心的 2D 动作沙盒游戏。内置动态天气变化、流体模拟与可破坏物理系统。',
+          c1_tag1: '2D 动作',
+          c1_tag2: '沙盒',
+          c1_tag3: '可破坏地形',
+          c2_title: 'Secondworld.js (GitHub)',
+          c2_desc: '零依赖、单文件的纯正 WebGL 与 Web Audio 2D 游戏引擎。具备 Zero-GC 零垃圾回收设计、2D 动态光照、可破坏地形与完整物理演算。',
+          c2_tag1: 'WebGL',
+          c2_tag2: 'Zero-GC 架构',
+          c2_tag3: 'MIT 协议',
+          c3_title: 'HYPER SHATTER 4WD',
+          c3_desc: '驾驶 4WD 越野巴吉车驰骋于起伏的 3D 战场，以高速撞击粉碎泰森多边形（Voronoi）结构体的 3D 驾驶破坏动作游戏。',
+          c3_tag1: '3D 驾驶',
+          c3_tag2: 'Voronoi 破坏',
+          c3_tag3: '4WD 物理演算',
+          c4_title: 'Thirdworld.js (GitHub)',
+          c4_desc: '零依赖、单文件的原生 WebGL 3D 游戏引擎。搭载 PBR-lite 渲染、柔和阴影、四轮独立悬架物理与实时 3D Voronoi 破碎系统。',
+          c4_tag1: 'WebGL 3D',
+          c4_tag2: 'PBR-Lite',
+          c4_tag3: 'MIT 协议',
+          c5_title: 'PHASE INFILTRATOR 4D',
+          c5_desc: '沿第4空间轴“W轴”切换相位以穿越墙壁，躲避巡逻无人机并摧毁最深处 4D 核心的四维潜行动作游戏。',
+          c5_tag1: '4D 潜行',
+          c5_tag2: 'W轴相位切换',
+          c5_tag3: '超平面切片',
+          c6_title: 'Fourworld.js (GitHub)',
+          c6_desc: '将第4轴（W）作为真实空间维度处理的单文件 WebGL 4D 游戏引擎。实现实时超平面切片器、4D 物理演算与 4D Voronoi 破碎。',
+          c6_tag1: '4D 数学',
+          c6_tag2: 'SO(4) 旋量',
+          c6_tag3: 'MIT 协议',
+          footer_brand: 'DIMENSIONAL WORLD ENGINES // 门户交互界面',
+          legend_2d: '2D: Secondworld.js',
+          legend_3d: '3D: Thirdworld.js',
+          legend_4d: '4D: Fourworld.js'
+        }
+      };
+
+      /* =========================================================
        * プロシージャル Web Audio API サウンドエンジン
        * ========================================================= */
-      const STORAGE_KEY = 'dwe_portal_audio_enabled';
+      const AUDIO_STORAGE_KEY = 'dwe_portal_audio_enabled';
+      const LANG_STORAGE_KEY = 'dwe_portal_lang';
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
 
       const soundEngine = {
@@ -996,7 +1370,7 @@
 
         loadPreference() {
           try {
-            const saved = localStorage.getItem(STORAGE_KEY);
+            const saved = localStorage.getItem(AUDIO_STORAGE_KEY);
             if (saved !== null) {
               this.enabled = saved === 'true';
             }
@@ -1007,7 +1381,7 @@
 
         savePreference() {
           try {
-            localStorage.setItem(STORAGE_KEY, String(this.enabled));
+            localStorage.setItem(AUDIO_STORAGE_KEY, String(this.enabled));
           } catch (_) {
             // localStorage 無効環境では無視
           }
@@ -1045,7 +1419,6 @@
           return true;
         },
 
-        // 汎用エンベロープ付きトーン生成
         playTone({
           type = 'sine',
           freqStart = 880,
@@ -1085,7 +1458,6 @@
           osc.stop(now + duration + 0.02);
         },
 
-        // ホバー音（次元属性に応じた音程・倍音変化 + クールダウン）
         playHover(dim = 'default') {
           if (!this.canPlay(true)) return;
           const nowMs = performance.now();
@@ -1093,7 +1465,6 @@
           this.lastHoverAt = nowMs;
 
           if (dim === '2d') {
-            // 2D: 標準の軽快なグリーン系ブリップ
             this.playTone({
               type: 'sine',
               freqStart: 820,
@@ -1102,7 +1473,6 @@
               gainPeak: 0.036
             });
           } else if (dim === '3d') {
-            // 3D: やや高めのシアン系テックブリップ
             this.playTone({
               type: 'triangle',
               freqStart: 980,
@@ -1111,7 +1481,6 @@
               gainPeak: 0.04
             });
           } else if (dim === '4d') {
-            // 4D: 高音＋神秘的な5度倍音のデュアルブリップ
             this.playTone({
               type: 'sine',
               freqStart: 1140,
@@ -1128,7 +1497,6 @@
               gainPeak: 0.018
             });
           } else {
-            // フィルターボタン等の汎用ホバー音
             this.playTone({
               type: 'sine',
               freqStart: 900,
@@ -1139,7 +1507,6 @@
           }
         },
 
-        // フィルター切り替え音（2段階アルペジオ風ブリップ）
         playTabSwitch(dim = 'all') {
           if (!this.canPlay(false)) return;
 
@@ -1169,13 +1536,32 @@
           });
         },
 
-        // PLAY DEMO 起動音（未来的チャージアップ／ワープ＋残響感）
+        playLangSwitch() {
+          if (!this.canPlay(false)) return;
+
+          this.playTone({
+            type: 'sine',
+            freqStart: 784,
+            freqEnd: 1046,
+            duration: 0.045,
+            delay: 0,
+            gainPeak: 0.045
+          });
+          this.playTone({
+            type: 'triangle',
+            freqStart: 1175,
+            freqEnd: 1568,
+            duration: 0.07,
+            delay: 0.038,
+            gainPeak: 0.045
+          });
+        },
+
         playLaunchDemo(dim = '3d') {
           if (!this.canPlay(false)) return;
 
           const rootBoost = dim === '4d' ? 1.18 : dim === '3d' ? 1.06 : 1.0;
 
-          // メインのワープ上昇スイープ
           this.playTone({
             type: 'sawtooth',
             freqStart: 240 * rootBoost,
@@ -1185,7 +1571,6 @@
             gainPeak: 0.042,
             attack: 0.015
           });
-          // 高域ハーモニクスシマー
           this.playTone({
             type: 'sine',
             freqStart: 480 * rootBoost,
@@ -1195,7 +1580,6 @@
             gainPeak: 0.055,
             attack: 0.012
           });
-          // 残響（ディレイ風エコーチャイム）
           this.playTone({
             type: 'triangle',
             freqStart: 1320 * rootBoost,
@@ -1216,7 +1600,6 @@
           });
         },
 
-        // GITHUB クリック音（シャープなデジタルデータアクセス確認音）
         playGithubClick() {
           if (!this.canPlay(false)) return;
 
@@ -1240,7 +1623,6 @@
           });
         },
 
-        // AUDIO ON 切り替え時の起動確認音
         playPowerOn() {
           if (!this.canPlay(false)) return;
 
@@ -1272,29 +1654,88 @@
       };
 
       /* =========================================================
-       * DOM参照・状態管理
+       * DOM参照・多言語状態管理
        * ========================================================= */
       const filterButtons = document.querySelectorAll('.filter-btn');
       const cards = document.querySelectorAll('.portal-card');
       const visibleCountEl = document.getElementById('visibleCount');
       const sysClockEl = document.getElementById('sysClock');
+      const launcherControlsNav = document.querySelector('.launcher-controls');
+
+      const langButtons = document.querySelectorAll('.lang-btn');
+      const i18nElements = document.querySelectorAll('[data-i18n]');
 
       const audioToggleBtn = document.getElementById('audioToggleBtn');
       const audioToggleLabel = document.getElementById('audioToggleLabel');
       const audioIconOn = document.getElementById('audioIconOn');
       const audioIconOff = document.getElementById('audioIconOff');
 
+      let currentLang = 'jp';
+
+      function detectInitialLang() {
+        try {
+          const saved = localStorage.getItem(LANG_STORAGE_KEY);
+          if (saved && I18N[saved]) return saved;
+        } catch (_) {
+          // ignore
+        }
+
+        const navLang = (navigator.language || 'en').toLowerCase();
+        if (navLang.startsWith('ja')) return 'jp';
+        if (navLang.startsWith('ko')) return 'kr';
+        if (navLang.startsWith('zh')) return 'zh';
+        return 'en';
+      }
+
+      function saveLangPreference(lang) {
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, lang);
+        } catch (_) {
+          // ignore
+        }
+      }
+
       function renderAudioToggleUI() {
+        const dict = I18N[currentLang] || I18N.en;
         const isOn = soundEngine.enabled;
         audioToggleBtn.classList.toggle('is-muted', !isOn);
         audioToggleBtn.setAttribute('aria-pressed', String(isOn));
-        audioToggleLabel.textContent = isOn ? 'AUDIO: ON' : 'AUDIO: OFF';
+        audioToggleBtn.setAttribute('title', dict.audio_title);
+        audioToggleLabel.textContent = isOn ? dict.audio_on : dict.audio_off;
         audioIconOn.style.display = isOn ? 'block' : 'none';
         audioIconOff.style.display = isOn ? 'none' : 'block';
       }
 
+      function applyLanguage(lang) {
+        if (!I18N[lang]) return;
+        currentLang = lang;
+        const dict = I18N[lang];
+
+        document.documentElement.lang = dict.html_lang;
+        document.title = dict.doc_title;
+        if (launcherControlsNav) {
+          launcherControlsNav.setAttribute('aria-label', dict.filter_aria);
+        }
+
+        i18nElements.forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key && dict[key] !== undefined) {
+            el.textContent = dict[key];
+          }
+        });
+
+        langButtons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-lang') === lang;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+
+        renderAudioToggleUI();
+      }
+
+      // 初期化
       soundEngine.loadPreference();
-      renderAudioToggleUI();
+      applyLanguage(detectInitialLang());
 
       // 初回ユーザー操作で AudioContext を安全にアンロック
       const unlockEvents = ['pointerdown', 'keydown', 'touchstart'];
@@ -1303,6 +1744,22 @@
         unlockEvents.forEach((evt) => window.removeEventListener(evt, handleFirstGesture));
       }
       unlockEvents.forEach((evt) => window.addEventListener(evt, handleFirstGesture, { passive: true }));
+
+      // 言語切り替えボタンイベント
+      langButtons.forEach((btn) => {
+        btn.addEventListener('mouseenter', () => {
+          soundEngine.playHover('default');
+        });
+
+        btn.addEventListener('click', () => {
+          const targetLang = btn.getAttribute('data-lang');
+          if (!targetLang || targetLang === currentLang) return;
+          soundEngine.initContext();
+          soundEngine.playLangSwitch();
+          applyLanguage(targetLang);
+          saveLangPreference(targetLang);
+        });
+      });
 
       // AUDIO ON / OFF トグル
       audioToggleBtn.addEventListener('click', () => {
