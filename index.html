@@ -327,67 +327,6 @@
       box-shadow: 0 0 12px var(--accent-3d-glow);
     }
 
-    /* AUDIO TOGGLE BUTTON */
-    .audio-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--accent-3d);
-      font-family: var(--font-tech);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
-    }
-
-    .audio-toggle-btn:hover {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: var(--accent-3d);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.32);
-      transform: translateY(-1px);
-    }
-
-    .audio-toggle-btn svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-    }
-
-    .audio-toggle-btn .audio-indicator {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: var(--accent-2d);
-      box-shadow: 0 0 8px var(--accent-2d);
-      flex-shrink: 0;
-    }
-
-    .audio-toggle-btn.is-muted {
-      border-color: rgba(148, 163, 184, 0.28);
-      color: var(--text-muted);
-      background: rgba(15, 23, 42, 0.55);
-      box-shadow: none;
-    }
-
-    .audio-toggle-btn.is-muted:hover {
-      color: var(--text-secondary);
-      border-color: rgba(148, 163, 184, 0.5);
-      background: rgba(30, 41, 59, 0.65);
-      box-shadow: none;
-    }
-
-    .audio-toggle-btn.is-muted .audio-indicator {
-      background-color: #ef4444;
-      box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
-    }
-
     /* ヒーローセクション */
     .hero {
       position: relative;
@@ -611,7 +550,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 332px;
+      min-height: 348px;
       padding: 24px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -688,12 +627,11 @@
       }
     }
 
-    /* カードヘッダー */
+    /* カードヘッダー（全カード2段構成で統一し高さを揃える） */
     .card-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 8px;
       margin-bottom: 16px;
     }
@@ -702,21 +640,29 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
       font-family: var(--font-display);
       font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.08em;
+      line-height: 1.25;
       color: var(--card-accent);
       padding: 4px 10px;
       background: var(--card-soft);
       border: 1px solid var(--card-accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .type-badge {
+      display: inline-flex;
+      align-items: center;
       font-family: var(--font-tech);
       font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 0.1em;
+      line-height: 1.25;
       padding: 4px 10px;
       text-transform: uppercase;
       white-space: nowrap;
@@ -737,7 +683,7 @@
     /* カードタイトル & 説明 */
     .card-title {
       font-family: var(--font-display);
-      font-size: 1.3rem;
+      font-size: 1.26rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       color: #ffffff;
@@ -937,28 +883,6 @@
           <button class="lang-btn" type="button" data-lang="kr" aria-pressed="false">KR</button>
           <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">ZH</button>
         </div>
-
-        <!-- オーディオ ON/OFF トグル（UI効果音） -->
-        <button
-          id="audioToggleBtn"
-          class="audio-toggle-btn"
-          type="button"
-          aria-pressed="true"
-          title="UIサウンドのON/OFF切り替え"
-        >
-          <span class="audio-indicator" aria-hidden="true"></span>
-          <svg id="audioIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="audioIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <span id="audioToggleLabel">AUDIO: ON</span>
-        </button>
       </div>
     </header>
 
@@ -1225,9 +1149,6 @@
           bgm_3d: '3D',
           bgm_4d: '4D',
           bgm_title: '次元別BGMの切り替え',
-          audio_on: 'AUDIO: ON',
-          audio_off: 'AUDIO: OFF',
-          audio_title: 'UIサウンドのON/OFF切り替え',
           hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
           hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
           hero_desc: '依存関係ゼロ・単一ファイル構成で動作する純粋WebGLゲームエンジン群（2D / 3D / 4D）の統合ランチャー。プレイアブルデモの即時起動と、各エンジンのGitHubソースコードへダイレクトにアクセスできます。',
@@ -1305,9 +1226,6 @@
           bgm_3d: '3D',
           bgm_4d: '4D',
           bgm_title: 'Switch Dimensional BGM',
-          audio_on: 'AUDIO: ON',
-          audio_off: 'AUDIO: OFF',
-          audio_title: 'Toggle UI Sound Effects',
           hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
           hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
           hero_desc: 'Unified launcher for zero-dependency, single-file native WebGL game engines spanning 2D, 3D, and 4D space. Launch playable demos instantly or dive directly into each engine’s GitHub repository.',
@@ -1385,9 +1303,6 @@
           bgm_3d: '3D',
           bgm_4d: '4D',
           bgm_title: '차원별 BGM 전환',
-          audio_on: 'AUDIO: ON',
-          audio_off: 'AUDIO: OFF',
-          audio_title: 'UI 사운드 ON/OFF 전환',
           hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
           hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
           hero_desc: '외부 의존성 제로·단일 파일 구성으로 작동하는 순수 WebGL 게임 엔진군(2D / 3D / 4D)의 통합 런처입니다. 플레이어블 데모를 즉시 실행하거나 각 엔진의 GitHub 소스 코드에 바로 액세스할 수 있습니다.',
@@ -1465,9 +1380,6 @@
           bgm_3d: '3D',
           bgm_4d: '4D',
           bgm_title: '切换维度背景音乐',
-          audio_on: 'AUDIO: ON',
-          audio_off: 'AUDIO: OFF',
-          audio_title: '切换界面音效开关',
           hero_eyebrow: 'MULTI-DIMENSIONAL GAME ENGINE SUITE',
           hero_title: 'DIMENSIONAL WORLD ENGINES // PORTAL',
           hero_desc: '零依赖、单文件架构的纯正 WebGL 游戏引擎矩阵（2D / 3D / 4D）集成启动台。支持即时启动可玩试玩版，或直接访问各引擎的 GitHub 源代码仓库。',
@@ -1533,14 +1445,12 @@
       /* =========================================================
        * プロシージャル Web Audio API サウンドエンジン (UI効果音 + 次元別BGM)
        * ========================================================= */
-      const AUDIO_STORAGE_KEY = 'dwe_portal_audio_enabled';
       const LANG_STORAGE_KEY = 'dwe_portal_lang';
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
 
       const soundEngine = {
         ctx: null,
         masterGain: null,
-        enabled: true,
         lastHoverAt: 0,
         hoverCooldownMs: 52,
 
@@ -1551,25 +1461,6 @@
         bgmTimer: null,
         bgmStep: 0,
         noiseBuffer: null,
-
-        loadPreference() {
-          try {
-            const saved = localStorage.getItem(AUDIO_STORAGE_KEY);
-            if (saved !== null) {
-              this.enabled = saved === 'true';
-            }
-          } catch (_) {
-            this.enabled = true;
-          }
-        },
-
-        savePreference() {
-          try {
-            localStorage.setItem(AUDIO_STORAGE_KEY, String(this.enabled));
-          } catch (_) {
-            // localStorage 無効環境では無視
-          }
-        },
 
         initContext() {
           if (!AudioCtx) return null;
@@ -1590,7 +1481,7 @@
         },
 
         canPlay(requireRunning = false) {
-          if (!this.enabled || !AudioCtx) return false;
+          if (!AudioCtx) return false;
           if (!this.ctx) {
             if (requireRunning) return false;
             this.initContext();
@@ -1807,35 +1698,6 @@
           });
         },
 
-        playPowerOn() {
-          if (!this.canPlay(false)) return;
-
-          this.playTone({
-            type: 'sine',
-            freqStart: 440,
-            freqEnd: 587,
-            duration: 0.07,
-            delay: 0,
-            gainPeak: 0.05
-          });
-          this.playTone({
-            type: 'triangle',
-            freqStart: 659,
-            freqEnd: 880,
-            duration: 0.08,
-            delay: 0.055,
-            gainPeak: 0.055
-          });
-          this.playTone({
-            type: 'sine',
-            freqStart: 1175,
-            freqEnd: 1318,
-            duration: 0.14,
-            delay: 0.11,
-            gainPeak: 0.05
-          });
-        },
-
         /* ---------------------------------------------------------
          * 次元別プロシージャル BGM シーケンサー (2D / 3D / 4D)
          * --------------------------------------------------------- */
@@ -1877,13 +1739,11 @@
           const ctx = this.initContext();
           if (!ctx) return;
 
-          // BGM専用バスを構築（UI効果音より控えめな音量バランス）
           const bus = ctx.createGain();
           bus.gain.value = 0.24;
           bus.connect(ctx.destination);
           this.bgmBus = bus;
 
-          // 4D用ディレイ残響ネットワークをバス内に構築
           if (mode === '4d') {
             const delay = ctx.createDelay(1.0);
             delay.delayTime.value = 0.32;
@@ -1900,15 +1760,13 @@
             this.bgmDelayNode = delay;
           }
 
-          // モードごとのテンポ (16分音符 / 8分音符ステップ間隔ms)
           const stepMsMap = {
-            '2d': 117, // BPM ~128 (16分音符)
-            '3d': 107, // BPM ~140 (16分音符)
-            '4d': 134  // 5/4拍子 浮遊感コズミック (BPM ~112 8分音符基調)
+            '2d': 117,
+            '3d': 107,
+            '4d': 134
           };
           const intervalMs = stepMsMap[mode] || 120;
 
-          // 遅延なしで即座に1ステップ目を鳴らし、ループ開始
           this.tickBgm();
           this.bgmTimer = setInterval(() => this.tickBgm(), intervalMs);
         },
@@ -2051,80 +1909,69 @@
           const s = this.bgmStep;
 
           if (this.bgmMode === '2d') {
-            // 2D: レトロ・チップチューン／シンセウェーブ風 (Am - F - C - G)
             const bar = Math.floor(s / 16) % 4;
             const stepInBar = s % 16;
 
-            const bassRoots = [110.0, 87.31, 130.81, 98.0]; // A2, F2, C3, G2
+            const bassRoots = [110.0, 87.31, 130.81, 98.0];
             const arpChords = [
-              [440.0, 523.25, 659.25, 880.0], // Am
-              [349.23, 440.0, 523.25, 698.46], // F
-              [523.25, 659.25, 783.99, 1046.5], // C
-              [392.0, 493.88, 587.33, 783.99]  // G
+              [440.0, 523.25, 659.25, 880.0],
+              [349.23, 440.0, 523.25, 698.46],
+              [523.25, 659.25, 783.99, 1046.5],
+              [392.0, 493.88, 587.33, 783.99]
             ];
 
-            // 8bit ベースライン (8分音符刻み + オクターブ跳ね)
             if (stepInBar % 2 === 0) {
               const root = bassRoots[bar];
               const freq = (stepInBar % 4 === 2) ? root * 2 : root;
               this.bgmPlayOsc(freq, 0.14, 'triangle', 0.14);
             }
 
-            // 矩形波チップアルペジオ (16分音符)
             const chord = arpChords[bar];
             const arpNote = chord[stepInBar % 4];
             this.bgmPlayOsc(arpNote, 0.09, 'square', 0.045);
 
-            // 軽快なチップドラム
             if (stepInBar % 4 === 0) this.bgmPlayKick(0.16, 120);
             if (stepInBar % 4 === 2) this.bgmPlayHat(0.035, 0.03);
             if (stepInBar === 4 || stepInBar === 12) this.bgmPlayHat(0.06, 0.07);
           } else if (this.bgmMode === '3d') {
-            // 3D: サイバー・ドライビング／ネオンエレクトロ風 (Em - C - D - Bm)
             const bar = Math.floor(s / 16) % 4;
             const stepInBar = s % 16;
 
-            const bassRoots = [82.41, 65.41, 73.42, 61.74]; // E2, C2, D2, B1
+            const bassRoots = [82.41, 65.41, 73.42, 61.74];
             const leadSeq = [
-              [329.63, 392.0, 493.88, 659.25], // Em
-              [261.63, 329.63, 392.0, 523.25], // C
-              [293.66, 369.99, 440.0, 587.33], // D
-              [246.94, 293.66, 369.99, 493.88] // Bm
+              [329.63, 392.0, 493.88, 659.25],
+              [261.63, 329.63, 392.0, 523.25],
+              [293.66, 369.99, 440.0, 587.33],
+              [246.94, 293.66, 369.99, 493.88]
             ];
 
-            // ローパスフィルター付き16分疾走シンセベース
             const bassFreq = (stepInBar % 4 === 3) ? bassRoots[bar] * 2 : bassRoots[bar];
             this.bgmPlayFilteredBass(bassFreq, 0.1, 1450, 180, 0.13);
 
-            // サイバーシンセリード
             if (stepInBar % 2 === 0) {
               const note = leadSeq[bar][(stepInBar / 2) % 4];
               this.bgmPlayOsc(note, 0.15, 'sawtooth', 0.035);
             }
 
-            // 4つ打ちドライビングビート + オフビートハット
             if (stepInBar % 4 === 0) this.bgmPlayKick(0.24, 155);
             if (stepInBar % 4 === 2) this.bgmPlayHat(0.045, 0.045);
             if (stepInBar === 4 || stepInBar === 12) this.bgmPlayHat(0.085, 0.09);
           } else if (this.bgmMode === '4d') {
-            // 4D: ハイパースペース・アンビエント／5/4拍子ポリリズム・コズミック
-            const step10 = s % 10; // 5/4拍子 (8分音符 x 10)
+            const step10 = s % 10;
             const cycle = Math.floor(s / 10) % 3;
 
-            const droneRoots = [73.42, 65.41, 82.41]; // D2, C2, E2
+            const droneRoots = [73.42, 65.41, 82.41];
             const scale4D = [
-              [293.66, 440.0, 554.37, 659.25, 880.0], // D lydian/maj9 flavor
+              [293.66, 440.0, 554.37, 659.25, 880.0],
               [261.63, 392.0, 493.88, 587.33, 783.99],
               [329.63, 493.88, 622.25, 739.99, 987.77]
             ];
 
-            // 10ステップ周期の深いコズミックドローン
             if (step10 === 0) {
               this.bgmPlayOsc(droneRoots[cycle], 1.25, 'sine', 0.14);
               this.bgmPlayOsc(droneRoots[cycle] * 1.5, 1.15, 'triangle', 0.05);
             }
 
-            // 変拍子FMベル・アルペジオ（ディレイ空間残響付き）
             const pattern = [0, 2, 4, 1, 3, 2, 4, 3, 1, 0];
             if (step10 !== 4 && step10 !== 9) {
               const noteFreq = scale4D[cycle][pattern[step10]];
@@ -2132,7 +1979,6 @@
               this.bgmPlayFM4D(noteFreq, modRatio, noteFreq * 0.65, 0.36, 0.055);
             }
 
-            // ポリリズム的な微細な空間パルス (3ステップ周期)
             if (s % 3 === 0) {
               this.bgmPlayHat(0.018, 0.025);
             }
@@ -2158,11 +2004,6 @@
       const bgmSwitcher = document.getElementById('bgmSwitcher');
       const bgmButtons = document.querySelectorAll('.bgm-btn');
 
-      const audioToggleBtn = document.getElementById('audioToggleBtn');
-      const audioToggleLabel = document.getElementById('audioToggleLabel');
-      const audioIconOn = document.getElementById('audioIconOn');
-      const audioIconOff = document.getElementById('audioIconOff');
-
       let currentLang = 'jp';
 
       function detectInitialLang() {
@@ -2186,17 +2027,6 @@
         } catch (_) {
           // ignore
         }
-      }
-
-      function renderAudioToggleUI() {
-        const dict = I18N[currentLang] || I18N.en;
-        const isOn = soundEngine.enabled;
-        audioToggleBtn.classList.toggle('is-muted', !isOn);
-        audioToggleBtn.setAttribute('aria-pressed', String(isOn));
-        audioToggleBtn.setAttribute('title', dict.audio_title);
-        audioToggleLabel.textContent = isOn ? dict.audio_on : dict.audio_off;
-        audioIconOn.style.display = isOn ? 'block' : 'none';
-        audioIconOff.style.display = isOn ? 'none' : 'block';
       }
 
       function renderBgmUI(mode) {
@@ -2235,12 +2065,9 @@
           btn.classList.toggle('active', isActive);
           btn.setAttribute('aria-pressed', String(isActive));
         });
-
-        renderAudioToggleUI();
       }
 
       // 初期化
-      soundEngine.loadPreference();
       applyLanguage(detectInitialLang());
       renderBgmUI('off');
 
@@ -2286,21 +2113,6 @@
           applyLanguage(targetLang);
           saveLangPreference(targetLang);
         });
-      });
-
-      // AUDIO ON / OFF トグル
-      audioToggleBtn.addEventListener('click', () => {
-        soundEngine.enabled = !soundEngine.enabled;
-        soundEngine.savePreference();
-        renderAudioToggleUI();
-        if (soundEngine.enabled) {
-          soundEngine.initContext();
-          soundEngine.playPowerOn();
-        }
-      });
-
-      audioToggleBtn.addEventListener('mouseenter', () => {
-        soundEngine.playHover('default');
       });
 
       // 時計更新
